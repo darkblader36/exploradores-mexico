@@ -1,12 +1,16 @@
 # Exploradores de México
 
-Juego educativo para repasar tercero y entrar a cuarto de primaria: un mapa de México, el colibrí Huitzi y misiones de multiplicación y comprensión lectora.
+Juego educativo para repasar tercero y entrar a cuarto de primaria. Con el colibrí Huitzi se recorren cinco misiones: multiplicación, comprensión lectora, fracciones, ecosistemas y los mayas. Cada una tiene Aprende, Juega y Reto, con pistas y ejemplos simples.
 
-- `index.html`: el juego completo. Se genera, no se edita a mano.
-- `plantilla.html`: diseño, preguntas, lecturas y código.
+## Archivos
+- `src/contenido.js`: misiones, lecturas, preguntas y estampas.
+- `src/dibujos.js`, `src/estilo.css`, `src/app.js`: dibujos, diseño y funcionamiento.
+- `audio/`: voz de Huitzi y sonidos.
 - `mapa.json`: contornos de los estados.
-- `armar.mjs`: después de cambiar la plantilla, ejecuta `node armar.mjs`.
+- `index.html` y `sw.js` se generan: después de cualquier cambio ejecuta `node armar.mjs`.
 
 El avance se guarda solo en el navegador de quien juega.
 
-Mapa: [@svg-maps/mexico](https://github.com/VictorCazanave/svg-maps), de Victor Cazanave, licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), con nombres, colores y sombra modificados.
+## Créditos
+- Voz y sonidos creados con [ElevenLabs](https://elevenlabs.io) (elevenlabs.io), plan gratuito, para uso no comercial.
+- Mapa: [@svg-maps/mexico](https://github.com/VictorCazanave/svg-maps), de Victor Cazanave, licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), con nombres, colores y sombra modificados.

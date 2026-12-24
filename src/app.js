@@ -1,0 +1,318 @@
+/* ================= ESTADO ================= */
+const $=s=>document.querySelector(s),K='exploradores-v1',PASOS=['aprende','juega','reto'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const mez=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const num=(x,m=1e13)=>Math.min(m,Math.max(0,Math.floor(+x)||0));
+const NUEVO=()=>({nombre:'',tel:'',listo:false,nectar:0,ropa:'',son:true,voz:true,edos:[],hecho:{},est:{},debil:{},hist:[],lect:0,racha:0,dia:'',hoy:'',ses:null});
+// Reconstruye el avance solo con datos válidos (sirve también para el código de respaldo).
+const sano=(o,conSes)=>{const s=NUEVO();if(!o||typeof o!='object')return s;
+ s.nombre=String(o.nombre||'').slice(0,30);s.tel=String(o.tel||'').replace(/\D/g,'').slice(0,15);s.listo=!!o.listo;s.nectar=num(o.nectar,99999);s.lect=num(o.lect,1e6);s.son=o.son!==false;s.voz=o.voz!==false;
+ s.racha=num(o.racha,9999);for(const k of['dia','hoy'])if(/^\d+-\d+-\d+$/.test(o[k]))s[k]=o[k];
+ s.ropa=ROPA.some(r=>r[0]==o.ropa)?o.ropa:'';s.edos=[...new Set(Array.isArray(o.edos)?o.edos:[])].filter(e=>e in CAPITALES);
+ for(const m in MISIONES){for(const p of PASOS)if(o.hecho?.[m+p])s.hecho[m+p]=1;s.est[m]=num(o.est?.[m],3)}
+ for(const k in o.debil||{})if(/^\dx\d$/.test(k))s.debil[k]=num(o.debil[k],5);
+ s.hist=(Array.isArray(o.hist)?o.hist:[]).filter(h=>h&&Object.hasOwn(TODAS,h.m)).slice(-60).map(h=>({m:h.m,f:num(h.f),a:num(h.a,99),b:num(h.b,99),n:num(h.n,99)||10,t:num(h.t,1e5),r:(Array.isArray(h.r)?h.r:[]).filter(x=>Object.hasOwn(HAB,x)),x:String(h.x||'').slice(0,60)}));
+ if(conSes&&o.ses&&Object.hasOwn(TODAS,o.ses.m)&&(!o.ses.paso||o.ses.v==2))s.ses=o.ses;return s};
+let S=NUEVO(),vista='mapa',sel=null,msg='',juegoE=null,confirmar=false,aviso='',TARJ=null;
+const guarda=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch{}};
+const clave=(d=new Date())=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+const ayer=()=>{const d=new Date();d.setDate(d.getDate()-1);return clave(d)};
+
+/* ================= SONIDO ================= */
+let ac,vozF=null,turno=0;const buf={};
+const audio=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!='running')ac.resume();return ac}catch{return null}};
+const carga=n=>buf[n]=buf[n]||fetch('audio/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((s,e)=>audio().decodeAudioData(b,s,e))).catch(()=>{delete buf[n];return null});
+const suena=(b,v=1)=>{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=v;s.connect(g).connect(ac.destination);s.start();return s};
+const pip=(...f)=>{if(!S.son||!audio())return;f.forEach((h,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.09;o.type='triangle';o.frequency.value=h;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)})};
+const efecto=async(n,...f)=>{if(!S.son||!audio())return;const b=await carga(n);b?suena(b,.7):pip(...f)};
+const puedeVoz='speechSynthesis'in window;
+const calla=()=>{turno++;if(puedeVoz)speechSynthesis.cancel();if(vozF){try{vozF.stop()}catch{}vozF=null}const b=$('[data-a=oir] span');if(b)b.textContent='Escuchar'};
+// Huitzi habla con las grabaciones de audio/. espera: milisegundos para no encimarse con el efecto.
+const huitzi=async(n,espera=0)=>{if(!S.voz||!audio())return;const t=++turno,b=await carga(n);if(espera)await new Promise(r=>setTimeout(r,espera));if(!b||t!=turno)return;if(vozF)try{vozF.stop()}catch{}vozF=suena(b);const yo=vozF;yo.onended=()=>{if(vozF==yo)calla()}};
+const ORD={2:'medio',3:'tercio',4:'cuarto',5:'quinto',6:'sexto',7:'séptimo',8:'octavo',9:'noveno',10:'décimo'};
+const enVoz=t=>t.replace(/(\d+)\/(\d+)/g,(_,a,b)=>ORD[b]?(a==1?'un '+ORD[b]:a+' '+ORD[b]+'s'):a+' sobre '+b).replace(/×/g,'por').replace('▢','cuánto').replace(/=/g,'es igual a').replace(/→/g,' a ').replace(/\$(\d+)/g,'$1 pesos');
+const habla=t=>{if(!puedeVoz)return;const u=new SpeechSynthesisUtterance(enVoz(t)),v=speechSynthesis.getVoices();u.lang='es-MX';u.voice=v.find(x=>/es[-_]MX/i.test(x.lang))||v.find(x=>/^es/i.test(x.lang))||null;u.rate=.92;const yo=turno;u.onend=()=>{if(yo==turno){calla();oyendo=false}};speechSynthesis.speak(u)};
+const bVoz='<button data-a="oir"><span>Escuchar</span></button>';
+const bien=()=>{efecto('ok',523,659,784);if(Math.random()<.5)huitzi('bien'+R(1,4),450)},mal=()=>efecto('no',300,260);
+
+/* ================= PREGUNTAS ================= */
+const opsNum=(r,cand)=>{const s=new Set([r]);for(const c of mez(cand))if(c>0&&s.size<4)s.add(c);while(s.size<4)s.add(Math.max(1,r+R(-9,9)));return mez([...s])};
+const val=f=>{const[a,b]=f.split('/');return a/b};
+const opsFr=(r,cand,extra)=>{const o=[r],cabe=f=>{const v=val(f);return v>0&&v<1&&!o.some(x=>Math.abs(val(x)-v)<1e-9)&&(!extra||Math.abs(val(extra)-v)>1e-9)};for(const c of mez(cand))if(o.length<4&&cabe(c))o.push(c);while(o.length<4){const d=R(3,10),c=R(1,d-1)+'/'+d;if(cabe(c))o.push(c)}return mez(o)};
+const par=()=>[R(3,9),R(3,9)];
+const GEN={
+tablas(k){const[a,b]=k?k.split('x').map(Number):par();return{k:a+'x'+b,q:`¿Cuánto es ${a} × ${b}?`,r:a*b,c:[a*(b+1),a*(b-1),(a+1)*b,(a-1)*b,a*b+10],p:`Pártelo: ${a} × ${b-1} = ${a*(b-1)}. Súmale otro ${a}.`}},
+arreglo(){const a=R(3,6),b=R(4,8);return{fig:{t:'arr',a,b},q:'¿Cuántos mangos hay en la mesa?',r:a*b,c:[a+b,a*(b+1),a*(b-1),(a+1)*b],p:`No los cuentes uno por uno. Hay ${a} filas con ${b} mangos cada una.`}},
+falta(){const[a,b]=par();return{q:`${a} × ▢ = ${a*b}`,r:b,c:[b+1,b-1,b+2,a==b?b+3:a],p:`Cuenta de ${a} en ${a} hasta llegar a ${a*b}. ¿Cuántos saltos diste?`}},
+diez(){const a=R(3,9),b=R(2,9);return{q:`¿Cuánto es ${a} × ${b*10}?`,r:a*b*10,c:[a*b,a*b*10+10,a*(b+1)*10,(a-1)*b*10],p:`Primero calcula ${a} × ${b}. Luego recuerda que son decenas.`}},
+grande(){const a=R(3,6),d=R(1,4),u=R(2,9),n=d*10+u;return{q:`¿Cuánto es ${a} × ${n}?`,r:a*n,c:[a*n+10,a*n-10,a*d*10+u,a*(n+1)],p:`Separa ${n} en ${d*10} + ${u}. Calcula ${a} × ${d*10} y ${a} × ${u}, y suma.`}},
+problema(){const[a,b]=par(),t=[`Una bolsa trae ${b} tlayudas. Compras ${a} bolsas. ¿Cuántas tlayudas llevas?`,`Cada pulsera cuesta $${b}. Quieres ${a} pulseras. ¿Cuánto pagas en pesos?`,`En la plaza hay ${a} filas de ${b} sillas. ¿Cuántas personas se pueden sentar?`,`Doña Lupe vende ${b} alebrijes cada día. ¿Cuántos vende en ${a} días?`][R(0,3)];return{q:t,r:a*b,c:[a+b,a*(b+1),(a-1)*b,a*b+10],p:`Se repite ${a} veces el mismo número: ${b}. ¿Qué operación junta grupos iguales?`}},
+leeF(){let d,n;do{d=R(3,8);n=R(1,d-1)}while(n*2==d);const r=n+'/'+d;return{fig:{t:'rueda',n,d},q:'¿Qué fracción del queso está pintada?',r,o:opsFr(r,[(d-n)+'/'+d,n+'/'+(d+1),(n+1)+'/'+d,Math.min(n,d-n)+'/'+Math.max(n,d-n)]),p:`Abajo va el total de partes: ${d}. Arriba, las pintadas.`}},
+compF(){if(R(0,1)){const ds=mez([2,3,4,5,6,8,10]).slice(0,4),n=1,r='1/'+Math.min(...ds);return{q:'¿Cuál es la fracción más grande?',r,o:ds.map(d=>n+'/'+d),p:'Todas toman una sola parte. Entre menos cortes, más grande es cada parte.'}}
+ const d=R(6,10),ns=mez([1,2,3,4,5]).slice(0,4);return{q:'¿Cuál es la fracción más pequeña?',r:Math.min(...ns)+'/'+d,o:ns.map(n=>n+'/'+d),p:'Las partes son del mismo tamaño. Solo compara cuántas tomas.'}},
+eqF(){const[n,d]=[[1,2],[1,3],[1,4],[2,3],[3,4]][R(0,4)],k=R(2,3),r=n*k+'/'+d*k,b=n+'/'+d;return{fig:{t:'tira',n,d},q:`¿Qué fracción vale lo mismo que ${b}?`,r,o:opsFr(r,[n+'/'+d*k,(n*k+1)+'/'+d*k,n*k+'/'+(d*k+1),(n*k-1)+'/'+d*k]),p:`Multiplica arriba y abajo por el mismo número. Prueba con ${k}.`}},
+sumaF(){const d=R(5,10),a=R(1,d-3),b=R(1,d-1-a),r=(a+b)+'/'+d;return{q:`¿Cuánto es ${a}/${d} + ${b}/${d}?`,r,o:opsFr(r,[(a+b)+'/'+2*d,(a+b+1)+'/'+d,Math.abs(a-b)+'/'+d,a+'/'+d]),p:`Las partes son iguales, así que el ${d} no cambia. Suma solo los de arriba.`}},
+restaF(){let d,n;do{d=R(5,10);n=R(2,d-2)}while(n*2==d);const r=(d-n)+'/'+d;return{fig:{t:'rueda',n:d-n,d},q:`Un queso se cortó en ${d} partes iguales. Ya se vendieron ${n}. ¿Qué fracción queda?`,r,o:opsFr(r,[n+'/'+d,(d-n)+'/'+(d+1),(d-n-1)+'/'+d,'1/'+d]),p:`Tenías ${d}/${d}. Quita ${n} partes.`}},
+conjF(){const d=R(2,5),k=R(3,7);return{q:`¿Cuánto es 1/${d} de ${d*k} manzanas?`,r:k,c:[d*k-d,d,k+1,k*2,k-1],p:`Reparte ${d*k} manzanas en ${d} grupos iguales. ¿Cuántas hay en un grupo?`}},
+numM(){const n=R(6,19);return{fig:{t:'maya',n},q:'¿Qué número escribieron los mayas?',r:n,c:[n+1,n-1,n+5,n-5,Math.floor(n/5)+n%5],p:'Cada barra vale 5 y cada punto vale 1.'}}};
+const RETO={mul:['tablas','arreglo','tablas','falta','problema','tablas','diez','falta','problema','grande'],fra:['leeF','leeF','compF','eqF','sumaF','restaF','conjF','compF','eqF','sumaF']};
+const haz1=(h,k)=>{const g=GEN[h](k);return{h,k:g.k,q:g.q,r:g.r,o:g.o?mez(g.o):opsNum(g.r,g.c),p:g.p,fig:g.fig}};
+const serie=l=>{const w=mez(Object.keys(S.debil).filter(k=>S.debil[k]>0)).slice(0,3),vis=new Set();return l.map(h=>{let g,n=0;do g=haz1(h,h=='tablas'&&w.length?w.pop():0);while(vis.has(g.q+g.r)&&n++<20);vis.add(g.q+g.r);return g})};
+const deBanco=([h,q,o,p])=>({h,q,r:o[0],o:mez(o),p,l:1});
+const hazReto=m=>RETO[m]?serie(RETO[m]):m=='lec'?LECTURAS[S.lect%LECTURAS.length].q.map(deBanco):m=='eco'?mez(BANCO.eco).slice(0,10).map(deBanco):m=='may'?mez([...mez(BANCO.may).slice(0,7).map(deBanco),...serie(['numM','numM','numM'])]):vueloDia();
+// Cinco preguntas de misiones ya practicadas; primero lo que más se ha fallado.
+const vueloDia=()=>{const f={};S.hist.slice(-8).forEach(h=>h.r.forEach(r=>f[r]=(f[r]||0)+1));let l=['mul','fra','eco','may'].filter(m=>S.hecho[m+'juega']||S.hecho[m+'reto']).flatMap(hazReto);if(!l.length)l=hazReto('mul');l=mez(l).sort((a,b)=>(f[b.h]||0)-(f[a.h]||0));const cu={},o=[];for(const q of l)if(o.length<5&&(cu[q.h]=(cu[q.h]||0)+1)<=2)o.push(q);for(const q of l)if(o.length<5&&!o.includes(q))o.push(q);return mez(o)};
+const JUEGOS={
+mul:()=>Array.from({length:5},()=>{const c=R(3,9),n=R(2,7);return{tipo:'canasta',c,t:c*n,n,q:['Don Beto','Doña Lupe','Mariana','El señor Ruiz','Paola'][R(0,4)]}}),
+lec:()=>[0,1].map(ord).concat(mez(INTRUSAS.map((_,i)=>i)).slice(0,4).map(i=>({tipo:'intrusa',i}))),
+fra:()=>[[3,4,4],[2,5,5],[1,2,8],[2,3,6],[3,4,8]].map(([n,d,p])=>({tipo:'pinta',n,d,p})),
+eco:()=>[ord(2),...mez(CLASIFICA.map((_,i)=>i)).slice(0,5).map(i=>({tipo:'clas',i})),ord(3)],
+may:()=>[...mez([3,7,9]).slice(0,1),R(10,12),R(13,15),R(16,19)].map(n=>({tipo:'maya',n})).concat([ord(4)])};
+const ord=i=>({tipo:'orden',i,mz:mez([0,1,2,3])});
+const INI={mul:[{f:3,c:4},{f:3,c:5},{k:2},{a:4,n:23,v:0}],lec:[{v:''},{v:-1},{v:0}],fra:[{d:4,n:3},{d:2},{v:0},{a:2,b:3,d:6,v:0}],eco:[{v:0},{v:''},{v:''}],may:[{n:7},{v:0},{v:''}]};
+const abre=(m,paso)=>{const s={v:2,m,paso,i:0,x:{},t:0,u:Date.now(),reg:[],leyendo:false};
+ if(paso=='juega')s.d=JUEGOS[m]();
+ if(paso=='reto'){s.d=hazReto(m);if(m=='lec'){s.lec=S.lect%LECTURAS.length;s.leyendo=true}}
+ if(paso=='aprende'){s.d=INI[m].map(()=>0);s.x={...INI[m][0]}}S.ses=s;vista='mision'};
+const siguiente=()=>{for(const m in MISIONES)for(const p of PASOS)if(!S.hecho[m+p])return[m,p];return S.hoy!=clave()?['dia','reto']:[Object.keys(MISIONES).sort((a,b)=>S.est[a]-S.est[b])[0],'reto']};
+
+/* ================= PIEZAS ================= */
+const NP={aprende:'Aprende',juega:'Juega',reto:'Reto'};
+const fr=(n,d)=>`<span class="fra" role="img" aria-label="${enVoz(n+'/'+d)}"><span>${n}</span><span>${d}</span></span>`;
+const txt=t=>String(t).replace(/(\d+)\/(\d+)/g,(_,a,b)=>fr(a,b));
+const arr=(f,c,corte=0)=>`<div class="arr" role="img" aria-label="${f} filas de ${c}" style="grid-template-columns:repeat(${c},auto)">${Array.from({length:f*c},(_,i)=>`<span class="${i<corte*c?'b':''}">${dib('mango')}</span>`).join('')}</div>`;
+const canastas=(n,c)=>`<div class="can" role="img" aria-label="${n} canastas con ${c} mangos">${`<div class="canasta">${dib('mango').repeat(c)}</div>`.repeat(n)}</div>`;
+const rueda=(on,d,toca)=>{const p=i=>{const a=i/d*6.28318-1.5708;return(100+92*Math.cos(a)).toFixed(1)+' '+(100+92*Math.sin(a)).toFixed(1)};return`<svg class="rueda" viewBox="0 0 200 200" role="${toca?'group':'img'}" aria-label="Queso cortado en ${d} partes">${Array.from({length:d},(_,i)=>`<path class="${on(i)?'on':''}" ${toca?`data-a="pinta" data-v="${i}" role="button" tabindex="0" aria-pressed="${!!on(i)}" aria-label="Parte ${i+1}"`:''} d="M100 100L${p(i)}A92 92 0 ${d<2?1:0} 1 ${p(i+1)}Z"/>`).join('')}</svg>`};
+const tira=(n,d)=>`<div class="tiras" role="img" aria-label="${n} de ${d} partes">${Array.from({length:d},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`;
+const concha='<svg viewBox="0 0 80 44" width="80" aria-hidden="true"><ellipse cx="40" cy="22" rx="37" ry="19" fill="#7a3b14"/><path d="M12 22C26 8 54 8 68 22M16 26C30 16 50 16 64 26M24 32C34 24 46 24 56 32" stroke="#f2e3bd" stroke-width="3.5" fill="none"/></svg>';
+const maya=(u,b)=>`<div class="maya" role="img" aria-label="${b} barras y ${u} puntos">${u+b?(u?`<div>${'<b></b>'.repeat(u)}</div>`:'')+'<i></i>'.repeat(b):concha}</div>`;
+const figura=f=>!f?'':`<div class="mesa">${f.t=='arr'?arr(f.a,f.b):f.t=='rueda'?rueda(i=>i<f.n,f.d):f.t=='tira'?tira(f.n,f.d):maya(f.n%5,Math.floor(f.n/5))}</div>`;
+const sig=(t='Siguiente')=>`<button class="pri gde" data-a="sig">${t}</button>`;
+const mm=(id,t,v,a,b)=>`<div class="row"><b style="min-width:92px">${t}</b><button data-a="mas" data-v="${id},-1" aria-label="Menos ${t}" ${v<=a?'disabled':''}>−</button><b class="cuenta" style="min-width:1.300em;text-align:center">${v}</b><button data-a="mas" data-v="${id},1" aria-label="Más ${t}" ${v>=b?'disabled':''}>+</button></div>`;
+const dice=(ok,t)=>t?`<div class="aviso ${ok?'si':'no'}" role="status">${ave(S.ropa)}<span>${txt(t)}</span></div>`:'';
+const cua=t=>`<div class="cuenta">${txt(t)}</div>`;
+
+/* ================= EJEMPLOS SIMPLES (uno por habilidad) ================= */
+const EJ={
+tablas:()=>canastas(2,3)+cua('3 + 3 = 6')+'<p>Hay 2 canastas con 3 mangos. Por eso 2 × 3 = 6.</p>',
+arreglo:()=>arr(2,4)+cua('2 × 4 = 8')+'<p>Son 2 filas de 4 mangos: 4 + 4 = 8.</p>',
+falta:()=>cua('2 × ▢ = 6')+'<p>Salta de 2 en 2: <b>2, 4, 6</b>. Diste 3 saltos. El número que falta es 3.</p>',
+diez:()=>cua('2 × 30')+'<p>30 son 3 decenas. 2 × 3 decenas son 6 decenas, o sea <b>60</b>.</p>',
+grande:()=>cua('2 × 13')+'<p>13 es 10 + 3.<br>2 × 10 = 20<br>2 × 3 = 6<br>20 + 6 = <b>26</b></p>',
+problema:()=>'<p>Hay 2 bolsas con 5 panes cada una.</p>'+cua('5 + 5 = 10')+'<p>Es lo mismo que 2 × 5 = 10 panes.</p>',
+dato:()=>'<p>«Ana compró manzanas <mark>en la tienda</mark>.»</p><p><b>¿Dónde compró Ana?</b> En la tienda. La respuesta está escrita ahí mismo.</p>',
+idea:()=>'<p>«<mark>Mi perro es muy juguetón.</mark> Corre tras la pelota. Salta los charcos.»</p><p>La primera oración dice de qué trata todo. Las demás son ejemplos.</p>',
+inferir:()=>'<p>«Luis <mark>bostezó</mark> y <mark>se talló los ojos</mark>.»</p><p>El texto no dice que Luis tiene sueño, pero las pistas te lo muestran.</p>',
+vocab:()=>'<p>«El cachorro es <b>diminuto</b>: <mark>cabe en mi mano</mark>.»</p><p>Lo que está cerca te ayuda: diminuto quiere decir muy pequeño.</p>',
+orden:()=>'<p><b>Primero</b> me pongo los calcetines. <b>Después</b>, los zapatos.</p><p>Pregúntate: ¿qué tuvo que pasar antes?</p>',
+proposito:()=>'<p>Una <b>receta</b> enseña a cocinar.<br>Un <b>cuento</b> entretiene.<br>Una <b>noticia</b> informa.</p><p>¿A cuál se parece más el texto?</p>',
+leeF:()=>rueda(i=>i<1,4)+`<p>El queso tiene 4 partes y 1 está pintada. Es ${fr(1,4)}.</p>`,
+compF:()=>`<div class="row">${rueda(i=>i<1,2)}${rueda(i=>i<1,4)}</div><p>${fr(1,2)} es más grande que ${fr(1,4)}: con menos cortes, cada parte es mayor.</p>`,
+eqF:()=>tira(1,2)+tira(2,4)+`<p>${fr(1,2)} y ${fr(2,4)} ocupan lo mismo. Multiplicamos arriba y abajo por 2.</p>`,
+sumaF:()=>tira(3,4)+`<p>${fr(1,4)} + ${fr(2,4)} = ${fr(3,4)}. Sumas 1 + 2 y el 4 se queda igual.</p>`,
+restaF:()=>rueda(i=>i<3,4)+`<p>De 4 partes comes 1. Quedan 3 de 4: ${fr(3,4)}.</p>`,
+conjF:()=>'<div class="row">'+`<div class="canasta">${dib('manzana').repeat(3)}</div>`.repeat(2)+`</div><p>${fr(1,2)} de 6 manzanas: haz 2 grupos iguales. En cada uno hay <b>3</b>.</p>`,
+cadena:()=>cua('pasto → conejo → coyote')+'<p>El pasto usa la luz del sol. El conejo come pasto. El coyote come conejos. Si falta el pasto, todos lo notan.</p>',
+papel:()=>'<p>🌱 <b>Productor:</b> el pasto fabrica su alimento.<br>🐇 <b>Consumidor:</b> el conejo se lo come.<br>🍄 <b>Descomponedor:</b> el hongo deshace los restos.</p>',
+habitat:()=>'<p>En un charco hay ranas y plantas (<b>vivos</b>), y también agua, piedras y luz (<b>sin vida</b>). Todo junto es un ecosistema.</p>',
+cuida:()=>'<p>Si dejas una bolsa en la playa, un animal puede tragarla. Si la recoges, lo proteges.</p><p>Pregúntate: ¿esto ayuda o molesta al animal?</p>',
+numM:()=>maya(2,1)+cua('5 + 2 = 7')+'<p>Una barra vale 5. Dos puntos valen 2.</p>',
+vidaM:()=>'<p>Los mayas comían tortillas y tamales de <b>maíz</b>, igual que hoy. Muchas de sus costumbres siguen vivas.</p><p>Piensa qué cosas de hoy vienen de ellos.</p>',
+lugarM:()=>'<p>La zona maya está en el <b>sureste</b>: Yucatán, Campeche, Quintana Roo, Chiapas y Tabasco.</p><p>Búscala abajo a la derecha del mapa.</p>',
+cienciaM:()=>'<p>Los mayas miraban el <b>cielo</b> para saber cuándo sembrar. Anotaban todo con dibujos y números.</p><p>¿Qué respuesta se parece a eso?</p>',
+canasta:d=>canastas(2,3)+`<p>Alguien pide 6 mangos y caben 3 por canasta: 3 + 3 = 6. Necesita <b>2 canastas</b>.</p><p>Ahora cuenta de ${d.c} en ${d.c} hasta ${d.t}.</p>`,
+pinta:d=>d.p==d.d?EJ.leeF():tira(1,2)+tira(2,4)+`<p>Para servir ${fr(1,2)} de un queso de 4 partes, sirves 2.</p><p>Aquí divide ${d.p} partes en ${d.d} grupos iguales.</p>`,
+clas:()=>EJ.papel(),maya:()=>EJ.numM(),intrusa:()=>'<p>«El gato <mark>ladra</mark>.» Los gatos no ladran: esa es la palabra intrusa.</p>'};
+const ejemplo=h=>`<div class="ejem" role="note"><h3>Un ejemplo fácil</h3>${EJ[h.h||h.tipo](h)}</div>`;
+
+/* ================= VISTAS ================= */
+const mapa=()=>{const[qm]=siguiente();return`<div class="mapa"><svg viewBox="-6 -4 805 510" role="group" aria-label="Mapa de México"><g transform="translate(5 9)">${ESTADOS.map(e=>`<path class="sombra" d="${e.d}"/>`).join('')}</g>${ESTADOS.map((e,i)=>{const mi=Object.values(MISIONES).some(m=>m.edo==e.id);
+ const c=juegoE?(juegoE.ok.includes(e.id)?'bien':juegoE.no.includes(e.id)?'mal':''):sel==e.id?'sel':mi?'mis':S.edos.includes(e.id)?'c'+i%4:'';
+ return`<path tabindex="0" role="button" aria-label="${juegoE?'Estado '+(i+1):e.n}" class="${c}" data-a="edo" data-v="${e.id}" d="${e.d}"/>`}).join('')}</svg>${juegoE?'':Object.entries(MISIONES).map(([k,m])=>`<button class="pin ${S.hecho[k+'reto']?'ya':''} ${qm==k?'hoy':''}" data-pin="${m.edo}" data-a="mision" data-v="${k}" aria-label="Misión: ${m.n}"><svg viewBox="0 0 44 52"><path d="M22 51C10 36 2 30 2 20a20 20 0 0 1 40 0c0 10-8 16-20 31Z" fill="#d01f6b" stroke="#fff" stroke-width="3"/><svg x="9" y="7" width="26" height="26" viewBox="0 0 24 24" fill="#ffc93c"><path d="M12 1.800l3.100 6.600 7.100.9-5.200 5 1.300 7.200L12 18l-6.300 3.500L7 14.300l-5.200-5 7.100-.9z"/></svg></svg></button>`).join('')}</div>`};
+const papel=`<svg class="pap" viewBox="0 0 1500 56" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${picado(25)}</svg>`;
+const V={
+bienvenida:()=>`${papel}<section class="band mar" style="min-height:calc(100vh - 50px)"><div class="in hero"><div style="max-width:330px">${ave('')}</div><form id="alta" class="col"><h1 tabindex="-1">Exploradores de México</h1><p>Soy Huitzi. Mi nombre viene de <i>huitzilin</i>, que es colibrí en náhuatl. Volemos juntos por el país para aprender jugando.</p><label class="full">¿Cómo te llamas?<input id="nombre" maxlength="30" autocomplete="off" value="${esc(S.nombre)}" required></label><button class="amar gde">Empezar el viaje</button></form></div></section>`,
+mapa(){const e=ESTADOS.find(x=>x.id==sel),[m,p]=siguiente(),M=TODAS[m];let g;
+ if(juegoE){const o=ESTADOS.find(x=>x.id==juegoE.l[juegoE.i]);g=!o?`¡Terminaste! Encontraste <b>${juegoE.pts} de ${juegoE.l.length}</b> al primer intento.`:`${msg?msg+' ':''}${juegoE.cap?`¿En qué estado está la capital <b>${CAPITALES[o.id]}</b>?`:`¿Dónde está <b>${o.n}</b>?`}`}
+ else g=e?(e.id=='cmx'?'<b>Ciudad de México</b> es la capital de todo el país.':`<b>${e.n}</b>. Su capital es ${CAPITALES[e.id]}.`):`¡Hola, ${esc(S.nombre)}! ${m=='dia'?'¡Ya completaste todas las misiones!':'¿Listo para volar?'}`;
+ return`${papel}<section class="band mar"><div class="in hero"><div class="col lado"><div class="saluda full"><div>${ave(S.ropa)}</div><div class="globo" aria-live="polite">${g}</div></div>${juegoE?`<div class="row"><button class="amar" data-a="juegoE" data-v="${juegoE.cap?'cap':''}">Jugar otra vez</button><button data-a="finE">Volver al mapa</button></div>`:`<div class="sigue" style="background:${M.col}">${dib(M.art)}<div><p><b>Sigue aquí</b></p><h3>${m=='dia'?M.n:NP[p]+': '+M.tema}</h3></div><button class="pri gde" data-a="sigue" data-v="${m},${p}">¡Vamos!</button></div><div class="dato"><span>${S.nectar} gotas de néctar</span><span>${S.edos.length} de 32 estados</span>${S.racha>1&&[clave(),ayer()].includes(S.dia)?`<span>${S.racha} días seguidos</span>`:''}</div>`}</div><div>${mapa()}${juegoE?'':'<p style="text-align:center;margin:auto">Toca un estado para conocer su capital.</p>'}</div></div></section>
+ ${juegoE?'':`<section class="band"><div class="in col"><h2>Misiones</h2><div class="misiones full">${Object.entries(MISIONES).map(([k,m])=>`<article class="mision" style="background:${m.col}"><div class="escena">${dib(m.art)}</div><div class="cu"><div class="col" style="gap:8px"><h3>${m.n}</h3><p><b>${m.tema}.</b> ${m.sub}</p><div class="av">${PASOS.map(p=>`<span class="${S.hecho[k+p]?'ya':''}">${S.hecho[k+p]?'✓ ':''}${NP[p]}</span>`).join('')}</div>${estr(S.est[k]||0)}</div><button class="pri" data-a="mision" data-v="${k}">${S.hecho[k+'reto']?'Volver a jugar':S.hecho[k+'aprende']?'Continuar':'Empezar'}</button></div></article>`).join('')}
+ <article class="mision" style="background:${TODAS.dia.col}"><div class="escena">${dib('sol')}</div><div class="cu"><div class="col" style="gap:8px"><h3>Vuelo del día</h3><p>Cinco preguntas para repasar lo que más trabajo te ha costado.</p><div class="av"><span class="${S.hoy==clave()?'ya':''}">${S.hoy==clave()?'✓ Hecho hoy':'Pendiente hoy'}</span></div></div><button class="pri" data-a="sigue" data-v="dia,reto">Volar</button></div></article></div>
+ <h2>Juegos con el mapa</h2><div class="row"><button class="amar" data-a="juegoE" data-v="">¿Dónde está el estado?</button><button class="amar" data-a="juegoE" data-v="cap">¿De quién es la capital?</button></div></div></section>`}`},
+album:()=>{const n=ESTAMPAS.filter(tiene).length;return`${papel}<section class="band mar"><div class="in col"><h1 tabindex="-1">Mi álbum</h1><p>${n} de ${ESTAMPAS.length} estampas</p><div class="album full">${ESTAMPAS.map(e=>timbre(e,tiene(e))).join('')}</div></div></section>`},
+huitzi:()=>{const p=ROPA.find(r=>r[2]>S.nectar);return`${papel}<section class="band mar"><div class="in hero"><div style="max-width:360px;padding:14px">${ave(S.ropa)}</div><div class="col"><h1 tabindex="-1">Viste a Huitzi</h1><p>Tienes <b>${S.nectar} gotas de néctar</b>. ${p?`Con ${p[2]} abres: ${p[1].toLowerCase()}.`:'¡Ya abriste todo!'} Ganas néctar al aprender y responder.</p><div class="row">${ROPA.map(r=>`<button data-a="ropa" data-v="${r[0]}" aria-pressed="${S.ropa==r[0]}" class="${S.ropa==r[0]?'amar':''}" ${S.nectar<r[2]?'disabled':''}>${r[1]}${S.nectar<r[2]?` · ${r[2]} gotas`:''}</button>`).join('')}</div></div></div></section>`},
+familia(){const w=flojos().slice(0,4),pr=progreso();
+ return`${papel}<section class="band"><div class="in col"><h1 tabindex="-1">Para la familia</h1>${aviso?`<div class="aviso solo si" role="status">${aviso}</div>`:''}<div class="fam full"><div class="col"><h2>Avance</h2>${S.hist.length?`<div class="prog">${pr.map(p=>`<div><span>${p.t}</span><span>${p.v}% a la primera</span><u><i style="width:${p.v}%"></i></u></div>`).join('')}</div>${w.length?`<p><b>Conviene reforzar:</b> ${w.map(x=>HAB[x]).join(', ')}.</p>`:'<p>Por ahora no hay temas por reforzar.</p>'}<button class="wa gde" data-a="comparte">Compartir resumen como imagen</button><div id="plan"></div><table class="hist"><thead><tr><th>Día</th><th>Tema</th><th>A la primera</th><th>Tiempo</th></tr></thead><tbody>${S.hist.slice(-8).reverse().map(h=>`<tr><td>${fecha(h.f)}</td><td>${TODAS[h.m].tema}</td><td>${h.a} de ${h.n}</td><td>${tiempo(h.t)}</td></tr>`).join('')}</tbody></table>`:'<p>Aquí aparecerán los resultados cuando termine su primer reto.</p>'}</div>
+ <div class="col"><h2>Ajustes</h2><label class="full">Nombre del explorador<input id="nombre" maxlength="30" autocomplete="off" value="${esc(S.nombre)}"></label><label class="full">WhatsApp para enviar solo texto<input id="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="10 dígitos" value="${esc(S.tel)}"></label><p>Es opcional y se guarda solo en este aparato. Para enviar la imagen, el contacto se elige en WhatsApp.</p><div class="row"><button data-a="son">Sonidos: ${S.son?'sí':'no'}</button><button data-a="voz">Voz de Huitzi: ${S.voz?'sí':'no'}</button></div></div>
+ <div class="col"><h2>Respaldo del avance</h2><p>El avance vive en este navegador. Copia el código para pasarlo a otro aparato.</p><label class="full">Código<textarea id="codigo" rows="3" spellcheck="false"></textarea></label><div class="row"><button data-a="copiaCod">Copiar mi código</button><button data-a="ponCod">Usar este código</button></div></div>
+ <div class="col"><h2>Empezar de cero</h2>${confirmar?'<p>Se borrarán estampas, néctar y resultados de este aparato.</p><div class="row"><button class="pri" data-a="borra">Sí, borrar todo</button><button data-a="noBorra">Cancelar</button></div>':'<button data-a="pideBorra">Borrar el avance</button>'}<p style="font-size:14px">Voz y sonidos creados con ElevenLabs (elevenlabs.io). Mapa: @svg-maps/mexico, de Victor Cazanave, licencia CC BY 4.0, con colores y sombra modificados.</p></div></div></div></section>`},
+mision(){const s=S.ses,m=TODAS[s.m];
+ if(!s.paso)return`<section class="cab" style="background:${m.col}"><div class="in est8">${dib(m.art)}<div class="col"><h1 tabindex="-1">${m.n}</h1><p>${m.sub}</p></div></div></section><section class="band"><div class="in col est8"><ol class="pasos">${[['aprende','Toca y descubre cómo funciona'],['juega','Practica sin calificación'],['reto',m.reto]].map((p,i,a)=>{const ya=S.hecho[s.m+p[0]],si=!ya&&(!i||S.hecho[s.m+a[i-1][0]]);return`<li><button class="${si?'pri':''}" data-a="paso" data-v="${p[0]}"><span>${NP[p[0]]}<small>${p[1]}</small></span><span>${ya?'✓ Listo':si?'¡Vamos!':''}</span></button></li>`}).join('')}</ol><button data-a="ir" data-v="mapa">Volver al mapa</button></div></section>`;
+ const tot=s.d.length;
+ return`<div class="tira" style="background:${m.col}"><div class="in est8"><button data-a="${s.m=='dia'?'ir':'mision'}" data-v="${s.m=='dia'?'mapa':s.m}">Salir</button><div class="barra" role="img" aria-label="${s.fin?'Terminado':`${s.i+1} de ${tot}`}"><i style="width:${(s.fin?tot:s.i)/tot*100}%"></i></div><b>${s.fin?'':`${s.i+1} de ${tot}`}</b></div></div><section class="band"><div class="in col est8">${s.fin?fin(s):P[s.paso](s)}</div></section>`}};
+const timbre=(e,ya)=>`<div class="timbre ${ya?'':'falta'}">${dib(e[2],`style="background:${ya?MISIONES[e[0]].col:'#eee'}"`)}<h3>${e[3]}</h3><span>${ya?e[4]:COMO[e[1]]+' en '+MISIONES[e[0]].n+'.'}</span></div>`;
+const FRASE=[['quién','Doña Rosa'],['cuándo','ayer por la mañana'],['dónde','en el mercado de Morelia'],['qué hizo','vendió cincuenta corundas']];
+const IDEA=['Las abejas viven juntas y se reparten el trabajo.','Unas limpian la colmena.','Otras cuidan a las crías.','Las más grandes salen a buscar néctar.'];
+const PISTAS=['Mateo se puso las botas de hule.','Tomó su paraguas azul.','Al salir, saltó sobre un charco.'];
+const elige=(l,v)=>`<div class="row">${l.map(([k,t])=>`<button class="${v==k?'amar':''}" data-a="pon" data-v="${k}" aria-pressed="${v==k}">${t}</button>`).join('')}</div>`;
+const FALTA={sol:['Sin sol','Las plantas no pueden fabricar su alimento. Poco a poco, todos se quedan sin comida.'],planta:['Sin plantas','El chapulín no tiene qué comer. Después, la lagartija y la aguililla pasan hambre.'],aguililla:['Sin aguililla','Al principio hay demasiadas lagartijas. Se comen a casi todos los chapulines y el equilibrio se rompe.']};
+const CIUDAD={cenote:['Cenote','Es un pozo natural de agua dulce. De ahí tomaban agua, y también era un lugar sagrado.'],milpa:['Milpa','Es el campo donde maíz, frijol y calabaza crecen juntos y se ayudan.'],pelota:['Juego de pelota','Golpeaban una pelota de hule pesada. Era deporte y también ceremonia.'],codice:['Códice','Es un libro doblado como acordeón, con dibujos sobre el cielo y las fechas importantes.']};
+const AP={
+mul:x=>[
+()=>`<h2 tabindex="-1">Multiplicar es juntar grupos iguales</h2><p>Cambia las canastas y los mangos. Mira qué pasa con la cuenta.</p><div class="mesa col">${canastas(x.f,x.c)}${mm('f','Canastas',x.f,1,6)}${mm('c','Mangos',x.c,1,9)}<div>${Array(x.f).fill(x.c).join(' + ')} = ${x.f*x.c}</div>${cua(`${x.f} × ${x.c} = ${x.f*x.c}`)}</div>`,
+()=>`<h2 tabindex="-1">Gira la mesa: el total no cambia</h2><p>${x.f} filas de ${x.c}. Gírala y cuenta otra vez.</p><div class="mesa col">${arr(x.f,x.c)}${cua(`${x.f} × ${x.c} = 15`)}<button data-a="gira">Girar la mesa</button></div><p>Si sabes 3 × 5, ¡ya sabes 5 × 3!</p>`,
+()=>`<h2 tabindex="-1">Parte una tabla difícil</h2><p>8 × 7 parece difícil. Mueve el corte y busca dos partes fáciles.</p><div class="mesa col">${arr(8,7,x.k)}<label class="full">Filas en la parte amarilla<input id="corte" type="range" min="1" max="7" value="${x.k}"></label><div>${x.k} × 7 = ${x.k*7} &nbsp;y&nbsp; ${8-x.k} × 7 = ${(8-x.k)*7}</div>${cua(`${x.k*7} + ${(8-x.k)*7} = 56`)}${x.k==5?'<b>¡Buen corte! La tabla del 5 es muy fácil.</b>':''}</div>`,
+()=>{const d=Math.floor(x.n/10)*10,u=x.n%10;return`<h2 tabindex="-1">Multiplica números grandes</h2><p>Separa ${x.n} en ${d} + ${u}. Multiplica cada parte y suma.</p><div class="mesa col">${cua(`${x.a} × ${x.n}`)}${x.v>0?cua(`${x.a} × ${d} = ${x.a*d}`):''}${x.v>1?cua(`${x.a} × ${u} = ${x.a*u}`):''}${x.v>2?cua(`${x.a*d} + ${x.a*u} = ${x.a*x.n}`):''}<button data-a="${x.v<3?'ver':'otro'}">${x.v<3?'Ver el paso '+(x.v+1):'Otro ejemplo'}</button></div>`}],
+lec:x=>[
+()=>`<h2 tabindex="-1">Lee como detective</h2><p>Toca una pregunta y mira dónde está la respuesta.</p><div class="mesa col"><p class="lee"><span>${FRASE.map((f,i)=>(x.v==f[0]?`<mark>${f[1]}</mark>`:f[1])+(i<2?', ':i<3?' ':'')).join('')}.</span></p>${elige(FRASE.map(f=>[f[0],`¿${f[0][0].toUpperCase()+f[0].slice(1)}?`]),x.v)}</div>`,
+()=>`<h2 tabindex="-1">Encuentra la idea principal</h2><p>La idea principal es la que abarca a todas las demás. Tócala.</p><div class="mesa lee"><p>${IDEA.map((t,i)=>`<button class="fr ${x.v==i?(i?'no':'si'):''}" data-a="idea" data-v="${i}">${t}</button>`).join(' ')}</p></div>${x.v>=0?dice(x.v==0,x.v==0?'¡Esa es! Las otras oraciones son ejemplos de cómo se reparten el trabajo.':'Ese es un detalle. Busca la oración que explica a todas las demás.'):''}`,
+()=>`<h2 tabindex="-1">Descubre lo que el texto no dice</h2><p>Junta las pistas. ¿Qué tiempo hace?</p><div class="mesa col lee">${PISTAS.slice(0,x.v+1).map(p=>`<p>${p}</p>`).join('')}${x.v<2?'<button data-a="ver">Otra pista</button>':cua('¡Llovió!')+'<p>El texto nunca dice «lluvia», pero las pistas juntas lo muestran. Eso es deducir.</p>'}</div>`],
+fra:x=>[
+()=>`<h2 tabindex="-1">Una fracción son partes iguales</h2><p>Abajo va en cuántas partes cortas el queso. Arriba, cuántas tomas.</p><div class="mesa col"><div class="row">${rueda(i=>i<x.n,x.d)}<div style="font-size:52px">${fr(x.n,x.d)}</div></div>${mm('n','Tomas',x.n,1,x.d)}${mm('d','Partes',x.d,2,10)}${x.n==x.d?'<b>¡Tomaste el queso entero!</b>':''}</div>`,
+()=>`<h2 tabindex="-1">Más cortes, partes más chicas</h2><p>Corta el queso en más partes. ¿Qué le pasa a tu rebanada?</p><div class="mesa col"><div class="row">${rueda(i=>i<1,x.d)}<div style="font-size:52px">${fr(1,x.d)}</div></div>${mm('d','Partes',x.d,2,10)}<b>${x.d>5?'¡Qué rebanada tan pequeña!':'Tu rebanada todavía es grande.'}</b></div>`,
+()=>{const k=2**x.v;return`<h2 tabindex="-1">Distinto nombre, misma cantidad</h2><p>Corta cada parte a la mitad. Lo pintado no crece ni se achica.</p><div class="mesa col">${tira(k,2*k)}<div style="font-size:40px">${Array.from({length:x.v+1},(_,i)=>fr(2**i,2**i*2)).join(' = ')}</div>${x.v<2?'<button data-a="ver">Cortar otra vez</button>':'<b>¡Son fracciones equivalentes!</b>'}</div>`},
+()=>`<h2 tabindex="-1">Suma partes del mismo tamaño</h2><p>Si las partes son iguales, solo sumas las de arriba.</p><div class="mesa col">${cua(`${x.a}/${x.d} + ${x.b}/${x.d}`)}${tira(x.v>1?x.a+x.b:x.v?x.a:0,x.d)}${x.v>0?`<div>Pinta ${x.a} partes.</div>`:''}${x.v>1?`<div>Pinta ${x.b} más. Hay ${x.a+x.b} pintadas.</div>`:''}${x.v>2?cua(`${x.a+x.b}/${x.d}`):''}<button data-a="${x.v<3?'ver':'otro'}">${x.v<3?'Ver el paso '+(x.v+1):'Otro ejemplo'}</button></div>`],
+eco:x=>[
+()=>`<h2 tabindex="-1">Así viaja la energía</h2><p>En el desierto, cada ser vivo le pasa energía al siguiente.</p><div class="mesa col">${['El Sol da luz.','La planta fabrica su alimento con esa luz.','El chapulín se come la planta.','La lagartija se come al chapulín.','La aguililla se come a la lagartija.'].slice(0,x.v+1).map(t=>`<b>${t}</b>`).join('<span aria-hidden="true">↓</span>')}${x.v<4?'<button data-a="ver">¿Y después?</button>':'<p>Esto es una <b>cadena alimenticia</b>.</p>'}</div>`,
+()=>`<h2 tabindex="-1">Cada quien tiene su trabajo</h2><p>Toca cada papel para conocerlo.</p><div class="mesa col">${elige(CAJONES.map(c=>[c,c]),x.v)}${dib(x.v=='Productor'?'cardon':x.v=='Consumidor'?'ballena':x.v?'oyamel':'sol','style="height:120px"')}<p>${{Productor:'<b>Fabrica su alimento</b> con la luz del sol. Ejemplo: el cardón.',Consumidor:'<b>Come a otros</b> seres vivos. Ejemplo: la ballena gris.',Descomponedor:'<b>Deshace los restos</b> y alimenta el suelo. Ejemplo: los hongos que crecen junto a un árbol.'}[x.v]||'¿Quién fabrica, quién come y quién deshace?'}</p></div>`,
+()=>`<h2 tabindex="-1">¿Y si falta alguien?</h2><p>Quita una pieza y mira qué pasa.</p><div class="mesa col">${elige(Object.entries(FALTA).map(([k,v])=>[k,v[0]]),x.v)}<p>${FALTA[x.v]?.[1]||'En un ecosistema todos están conectados.'}</p></div>`],
+may:x=>[
+()=>`<h2 tabindex="-1">Cuenta como los mayas</h2><p>Un punto vale 1. Una barra vale 5. La concha vale 0.</p><div class="mesa col"><div class="row">${maya(x.n%5,Math.floor(x.n/5))}<div class="cuenta">= ${x.n}</div></div>${mm('n','Número',x.n,0,19)}<p>${x.n%5==0&&x.n?'¡Cinco puntos se cambian por una barra!':x.n?`${Math.floor(x.n/5)} × 5 + ${x.n%5} = ${x.n}`:'La concha significa que no hay nada.'}</p></div>`,
+()=>`<h2 tabindex="-1">Una pirámide que es calendario</h2><p>El Castillo de Chichén Itzá tiene 4 escaleras de 91 escalones. Súbelas.</p><div class="mesa col">${dib('piramide','style="height:150px"')}${cua(x.v>4?'364 + 1 = 365':`${x.v} × 91 = ${x.v*91}`)}${x.v<5?`<button data-a="ver">${x.v<4?'Subir la escalera '+(x.v+1):'Subir a la plataforma'}</button>`:'<b>¡365, como los días del año!</b>'}</div>`,
+()=>`<h2 tabindex="-1">Pasea por la ciudad</h2><p>Toca cada lugar u objeto.</p><div class="mesa col">${elige(Object.entries(CIUDAD).map(([k,v])=>[k,v[0]]),x.v)}<p>${CIUDAD[x.v]?.[1]||'¿Qué quieres conocer primero?'}</p></div>`]};
+const J={
+canasta:(d,x)=>`<h2 tabindex="-1">${d.q} pide ${d.t} mangos</h2><p>En cada canasta caben ${d.c}. ¿Cuántas canastas necesita?</p><div class="mesa">${canastas(x.n||0,d.c)}</div>${x.ok?'':`<div class="row"><button data-a="can" data-v="-1" ${x.n?'':'disabled'}>Quitar</button><button class="amar" data-a="can" data-v="1" ${(x.n||0)>9?'disabled':''}>Poner canasta</button><button class="pri" data-a="entrega" ${x.n?'':'disabled'}>Entregar</button></div>`}`,
+orden(d,x){const o=ORDENA[d.i],e=x.e||[];return`<h2 tabindex="-1">Ordena: ${o.t}</h2><p>${o.ay||'Toca las oraciones en el orden en que pasaron.'}</p>${e.length?`<ol class="mesa lee" style="padding-left:44px">${e.map(i=>`<li>${o.e[i]}</li>`).join('')}</ol>`:''}<div class="ops largo">${d.mz.filter(i=>!e.includes(i)).map(i=>`<button data-a="orden" data-v="${i}">${o.e[i]}</button>`).join('')}</div>`},
+intrusa(d,x){const f=INTRUSAS[d.i];return`<h2 tabindex="-1">Caza la palabra intrusa</h2><p>Una palabra no tiene sentido. ¡Atrápala!</p><div class="mesa lee"><p>${f[0].split(' ').map(w=>`<button class="fr ${x.ok&&limpia(w)==f[1]?'si':''}" data-a="caza" data-v="${esc(limpia(w))}" ${x.ok?'disabled style="opacity:1"':''}>${w}</button>`).join(' ')}</p></div>`},
+pinta:(d,x)=>`<h2 tabindex="-1">Sirve ${fr(d.n,d.d)} del queso</h2><p>Está cortado en ${d.p} partes. Toca las que vas a servir.</p><div class="mesa col">${rueda(i=>(x.p||[]).includes(i),d.p,!x.ok)}<b>${(x.p||[]).length} de ${d.p} partes</b></div>${x.ok?'':`<button class="pri gde" data-a="sirve" ${(x.p||[]).length?'':'disabled'}>Servir</button>`}`,
+clas(d,x){const c=CLASIFICA[d.i];return`<h2 tabindex="-1">${c[0]}</h2><p>¿Qué papel tiene en el ecosistema?</p><div class="ops largo">${CAJONES.map((t,i)=>`<button data-a="clas" data-v="${i}" class="${x.ok&&i==c[1]?'si':''}" ${x.ok?'disabled':''}>${t}</button>`).join('')}</div>`},
+maya:(d,x)=>`<h2 tabindex="-1">Escribe el número ${d.n}</h2><p>Un punto vale 1 y una barra vale 5.</p><div class="mesa col">${maya(x.u||0,x.b||0)}</div>${x.ok?'':`<div class="row"><button class="amar" data-a="signo" data-v="u" ${(x.u||0)>6?'disabled':''}>Punto</button><button class="amar" data-a="signo" data-v="b" ${(x.b||0)>3?'disabled':''}>Barra</button><button data-a="signo" data-v="">Borrar</button></div><button class="pri gde" data-a="talla" ${x.u||x.b?'':'disabled'}>Listo</button>`}`};
+const P={
+aprende:s=>AP[s.m](s.x)[s.i]()+`<div class="row full">${sig(s.i+1<s.d.length?'Siguiente':'Terminar')}${bVoz}</div>`,
+juega(s){const x=s.x,d=s.d[s.i];return J[d.tipo](d,x)+dice(x.ok,x.t)+(x.ay&&!x.ok?ejemplo(d.tipo=='orden'?{h:s.m=='eco'?'cadena':'orden'}:d):'')+(x.ok?sig():`<div class="row">${x.ay?'':'<button data-a="ayuda">Ver un ejemplo</button>'}${bVoz}</div>`)},
+reto(s){const x=s.x,d=s.d[s.i];
+ if(s.leyendo){const L=LECTURAS[s.lec];return`<h2 tabindex="-1">${L.t}</h2>${bVoz}<div class="mesa lee">${L.p.map(p=>`<p>${p}</p>`).join('')}</div><button class="pri gde" data-a="leido">${s.i||x.no?'Volver a la pregunta':'Ya leí, vamos al reto'}</button>`}
+ return`<h2 tabindex="-1">${txt(d.q)}</h2>${figura(d.fig)}<div class="ops ${d.l?'largo':''}">${d.o.map((o,i)=>{const n=(x.no||[]).includes(i);return`<button data-a="resp" data-v="${i}" class="${x.ok&&o===d.r?'si':n?'no':''}" ${x.ok||n?'disabled':''}>${txt(o)}</button>`}).join('')}</div>${dice(x.ok&&x.g,x.t)}${x.ay&&!(x.ok&&x.g)?ejemplo(d):''}${x.ok?sig(s.i+1<s.d.length?'Siguiente':'Ver mi resultado'):''}<div class="row">${x.ay||x.ok?'':'<button data-a="ayuda">Ver un ejemplo</button>'}${s.m=='lec'?'<button data-a="releer">Ver la lectura</button>':''}${bVoz}</div>`}};
+const nuevas=s=>(s.nuevas||[]).length?`<h3>${s.nuevas.length>1?'Estampas nuevas':'Estampa nueva'}</h3><div class="nuevas">${s.nuevas.map(i=>timbre(ESTAMPAS[i],true)).join('')}</div>`:'';
+const fin=s=>{if(s.paso!='reto'){const p=s.paso=='aprende'?'juega':'reto';return`<div style="width:min(60%,210px)">${ave(S.ropa)}</div><h2 tabindex="-1">${s.paso=='aprende'?'¡Ya sabes el truco!':'¡Muy buen trabajo!'}</h2><p>Ganaste ${s.gana} gotas de néctar.</p>${nuevas(s)}<button class="pri gde" data-a="paso" data-v="${p}">${p=='juega'?'Ir a jugar':'Ir al reto'}</button><button data-a="ir" data-v="mapa">Volver al mapa</button>`}
+ const h=S.hist[S.hist.length-1],e=estrellas(h),[m,p]=siguiente();return`<div class="final"><div class="col"><h2 tabindex="-1">${e==3?'¡Vuelo perfecto!':e==2?'¡Gran vuelo!':'¡Terminaste el reto!'}</h2>${s.m=='dia'?'':estr(e)}${cua(`${h.a} de ${h.n} a la primera`)}<p>${h.b?`Lograste ${h.b} más con ayuda. `:''}Ganaste ${s.gana} gotas de néctar.${e<3&&s.m!='dia'?` Con ${s.m=='lec'?'7 de 8':'9 de 10'} a la primera llegas a tres estrellas.`:''}</p>${h.r.length?`<p><b>Para practicar:</b> ${h.r.map(r=>HAB[r]).join(', ')}.</p>`:''}${nuevas(s)}</div><div class="col"><img class="tarj" id="tarj" alt="Tarjeta con el resultado de ${esc(S.nombre)}"><button class="wa gde" data-a="comparte">Compartir imagen por WhatsApp</button><div id="plan"></div></div></div><div class="col full"><button class="pri gde" data-a="sigue" data-v="${m},${p}">Siguiente: ${TODAS[m].tema}</button><div class="row"><button data-a="${s.m=='dia'?'ir':'paso'}" data-v="${s.m=='dia'?'huitzi':'reto'}">${s.m=='dia'?'Vestir a Huitzi':'Intentar otro reto'}</button><button data-a="ir" data-v="album">Ver mi álbum</button><button data-a="ir" data-v="mapa">Volver al mapa</button></div></div>`};
+
+/* ================= RESULTADOS ================= */
+const limpia=w=>w.replace(/[.,¿?¡!]/g,'');
+const estrellas=h=>h.a/h.n>=.87?3:h.a/h.n>=.7?2:1;
+const tiene=e=>e[1]=='tres'?S.est[e[0]]==3:!!S.hecho[e[0]+e[1]];
+const fecha=f=>new Date(f).toLocaleDateString('es-MX',{day:'numeric',month:'short'});
+const tiempo=t=>t<60?t+' s':Math.round(t/60)+' min';
+// Temas fallados en los últimos resultados de cada misión.
+const flojos=()=>{const u={};S.hist.forEach(h=>u[h.m]=h);const c={};Object.values(u).forEach(h=>h.r.forEach(r=>c[r]=(c[r]||0)+1));return Object.entries(c).sort((a,b)=>b[1]-a[1]).map(x=>x[0])};
+const progreso=()=>Object.keys(TODAS).map(m=>{const l=S.hist.filter(h=>h.m==m).slice(-3);return l.length&&{t:TODAS[m].tema,v:Math.round(l.reduce((a,h)=>a+h.a,0)/l.reduce((a,h)=>a+h.n,0)*100)}}).filter(Boolean);
+const mensaje=h=>`🗺️ *Exploradores de México*\n👤 Explorador: ${S.nombre}\n🎯 Misión: ${TODAS[h.m].tema}${h.x?`\n📖 Lectura: ${h.x}`:''}\n✅ A la primera: ${h.a} de ${h.n}${h.m=='dia'?'':' '+'⭐'.repeat(estrellas(h))}\n💡 Con ayuda: ${h.b}\n⏱️ Tiempo: ${tiempo(h.t)}\n📅 ${fecha(h.f)}\n${h.r.length?'💪 Por reforzar: '+h.r.map(r=>HAB[r]).join(', '):'🏆 ¡Sin temas por reforzar!'}`;
+const resumen=()=>`🗺️ *Exploradores de México*\nAvance de ${S.nombre}\n\n`+progreso().map(p=>`• ${p.t}: ${p.v}% a la primera`).join('\n')+(flojos().length?'\n\n💪 Por reforzar: '+flojos().slice(0,4).map(r=>HAB[r]).join(', '):'');
+const wa=t=>{let n=S.tel.replace(/\D/g,'');if(n.length==10)n='52'+n;if(n.length==13&&n.startsWith('521'))n='52'+n.slice(3);return'https://wa.me/'+(n.length>=11?n:'')+'?text='+encodeURIComponent(t)};
+const copia=async t=>{try{await navigator.clipboard.writeText(t);return true}catch{return false}};
+
+/* Tarjeta: dibuja el resultado en una imagen PNG de 1080 × 1350 */
+const imagen=svg=>new Promise((s,e)=>{const i=new Image();i.onload=()=>s(i);i.onerror=e;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
+const svgDe=(cont,caja,w,h)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${caja}" width="${w}" height="${h}">${cont}</svg>`;
+const tarjeta=async h=>{try{await Promise.all([document.fonts.load('60px "Lilita One"'),document.fonts.load('700 40px Nunito')])}catch{}
+ const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),M=h?TODAS[h.m]:TODAS.dia,L='"Lilita One",sans-serif',N='Nunito,sans-serif';
+ const t=(s,x,y,f,col,al='left',max)=>{g.font=f;g.fillStyle=col;g.textAlign=al;let z=+f.match(/(\d+)px/)[1];while(max&&g.measureText(s).width>max&&z>22)g.font=f.replace(/\d+px/,--z+'px');g.fillText(s,x,y)};
+ const parte=(s,x,y,f,col,max,alto,lin)=>{g.font=f;g.fillStyle=col;g.textAlign='left';let l='',n=0;for(const w of s.split(' ')){if(g.measureText(l+w).width>max&&l){if(++n==lin){g.fillText(l.trim()+'…',x,y);return}g.fillText(l.trim(),x,y);y+=alto;l=''}l+=w+' '}g.fillText(l.trim(),x,y)};
+ const caja=(x,y,w,a,r,col)=>{g.fillStyle=col;g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+a,r);g.arcTo(x+w,y+a,x,y+a,r);g.arcTo(x,y+a,x,y,r);g.arcTo(x,y,x+w,y,r);g.fill()};
+ const z=g.createLinearGradient(0,0,0,H);z.addColorStop(0,'#0d8794');z.addColorStop(1,'#07505a');g.fillStyle=z;g.fillRect(0,0,W,H);
+ g.drawImage(await imagen(svgDe(picado(18),'0 0 1080 56',1080,56)),0,0,1080,56);
+ const av=ave(S.ropa).replace(/<svg[^>]*>|<\/svg>$/g,'').replace(/class="[^"]*"/g,'');g.drawImage(await imagen(svgDe(av,'-6 -6 250 220',400,352)),50,90,400,352);
+ t('Exploradores de México',1030,170,'50px '+L,'#ffc93c','right',540);t(S.nombre,1030,270,'92px '+L,'#fff','right',540);t(new Date(h?h.f:Date.now()).toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'}),1030,335,'700 36px '+N,'#d5f3f3','right',540);
+ caja(50,470,980,830,48,'#fff');caja(50,470,980,178,48,M.col);g.fillStyle=M.col;g.fillRect(50,560,980,88);
+ const ink='#14282b';
+ if(h){g.drawImage(await imagen(svgDe(ART[M.art],'0 0 100 100',150,150)),84,484,150,150);t(M.tema,260,560,'60px '+L,ink,'left',740);t(h.x||M.n,260,612,'700 34px '+N,ink,'left',740);
+  t(h.a+' de '+h.n,95,800,'130px '+L,'#d01f6b','left',500);t('a la primera',95,858,'700 40px '+N,ink);
+  if(h.m!='dia'){const st=await imagen(svgDe(`<g fill="COL">${star.match(/<path.*?>/)[0]}</g>`.replace('COL','#f0a800'),'0 0 24 24',130,130)),so=await imagen(svgDe(`<g fill="#d9e4e4">${star.match(/<path.*?>/)[0]}</g>`,'0 0 24 24',130,130));for(let i=0;i<3;i++)g.drawImage(i<estrellas(h)?st:so,575+i*140,700,130,130)}
+  caja(95,900,430,110,26,'#e3f6f4');caja(555,900,430,110,26,'#e3f6f4');t('Con ayuda: '+h.b,310,969,'900 40px '+N,ink,'center');t('Tiempo: '+tiempo(h.t),770,969,'900 40px '+N,ink,'center');
+  t(h.r.length?'Para reforzar':'¡Sin temas por reforzar!',95,1090,'46px '+L,ink);if(h.r.length)parte(h.r.map(r=>HAB[r]).join(', ')+'.',95,1145,'700 36px '+N,ink,890,48,3)}
+ else{t('Avance general',95,585,'70px '+L,ink);let y=700;for(const p of progreso()){t(p.t,95,y,'900 36px '+N,ink,'left',600);t(p.v+'%',985,y,'44px '+L,'#d01f6b','right');caja(95,y+14,890,20,10,'#e3f6f4');caja(95,y+14,Math.max(20,8.900*p.v),20,10,'#d01f6b');y+=76}
+  const w=flojos().slice(0,4);t(w.length?'Para reforzar':'¡Sin temas por reforzar!',95,1185,'42px '+L,ink);if(w.length)parte(w.map(r=>HAB[r]).join(', ')+'.',95,1232,'700 32px '+N,ink,890,42,2)}
+ const b=await new Promise(r=>c.toBlob(r,'image/png'));return{file:new File([b],'resultado-exploradores.png',{type:'image/png'}),url:c.toDataURL('image/png')}};
+// La imagen se prepara antes del toque: Safari solo deja compartir justo al tocar el botón.
+const preparaTarjeta=async()=>{const h=S.ses?.fin&&S.ses.paso=='reto'?S.hist[S.hist.length-1]:vista=='familia'&&S.hist.length?null:undefined;if(h===undefined)return;const k=(h?h.f:'r'+S.hist.length)+S.nombre+S.ropa;if(TARJ?.k!=k){TARJ={k};try{const x=await tarjeta(h);if(TARJ.k==k)Object.assign(TARJ,x)}catch(e){console.warn(e)}}const i=$('#tarj');if(i&&TARJ.url)i.src=TARJ.url};
+const planB=()=>{const h=S.ses?.fin?S.hist[S.hist.length-1]:null,en=window.claude?'':`<a class="btn" download="resultado-exploradores.png" href="${TARJ?.url||''}">Guardar imagen</a>`;$('#plan').innerHTML=`<div class="col">${!h&&TARJ?.url?`<img class="tarj" src="${TARJ.url}" alt="Resumen del avance">`:''}<p>Aquí no se pudo abrir el menú de compartir. Mantén presionada la imagen para guardarla o compartirla.</p><div class="row">${TARJ?.url?en:''}<a class="btn wa" target="_blank" rel="noopener" href="${esc(wa(h?mensaje(h):resumen()))}">Enviar como texto</a></div></div>`};
+const confeti=()=>{const d=document.createElement('div');d.className='conf';d.innerHTML=Array.from({length:44},(_,i)=>`<i style="left:${R(0,100)}%;background:${PAPEL[i%5]};animation-delay:${R(0,900)}ms"></i>`).join('');document.body.append(d);setTimeout(()=>d.remove(),4200)};
+const termina=s=>{const k=s.m+s.paso,nueva=!S.hecho[k],antes=ESTAMPAS.map(tiene);s.fin=true;let e=0;if(s.m!='dia')S.hecho[k]=1;
+ if(s.paso=='aprende')s.gana=nueva?3:1;if(s.paso=='juega')s.gana=s.d.length*2;
+ if(s.paso=='reto'){const a=s.reg.filter(r=>r==1).length,b=s.reg.filter(r=>r==2).length;s.gana=a*2+b;
+  const h={m:s.m,f:Date.now(),a,b,n:s.d.length,t:Math.round(s.t/1000),r:[...new Set(s.d.filter((_,i)=>s.reg[i]!=1).map(d=>d.h))],x:s.m=='lec'?LECTURAS[s.lec].t:''};
+  S.hist.push(h);S.hist=S.hist.slice(-60);e=estrellas(h);if(s.m=='dia')S.hoy=clave();else S.est[s.m]=Math.max(S.est[s.m]||0,e);if(s.m=='lec')S.lect++;
+  if(S.dia!=clave()){S.racha=S.dia==ayer()?S.racha+1:1;S.dia=clave()}}
+ S.nectar+=s.gana;s.nuevas=ESTAMPAS.map((x,i)=>i).filter(i=>!antes[i]&&tiene(ESTAMPAS[i]));
+ efecto('logro',523,659,784,1047);huitzi(s.paso=='reto'?(e==3?'tres':'fin'):s.nuevas.length?'estampa':'bien4',2300);confeti()};
+
+/* ================= ACCIONES (1: cambia de pantalla, 2: no repintar) ================= */
+const A={
+ir(v){vista=v;sel=null;juegoE=null;msg='';aviso='';confirmar=false;S.ses=null;return 1},
+mision(v){S.ses={m:v};vista='mision';juegoE=null;aviso='';huitzi(v);return 1},
+paso(v){aviso='';abre(S.ses.m,v);return 1},
+sigue(v){const[m,p]=v.split(',');juegoE=null;aviso='';if(S.ses?.m!=m)huitzi(m);abre(m,p);return 1},
+edo(v){if(!juegoE){sel=v;pip(660);if(!S.edos.includes(v))S.edos.push(v);return}
+ const j=juegoE;if(j.i>=j.l.length||j.ok.includes(v))return;
+ if(v==j.l[j.i]){if(!j.no.length){j.pts++;S.nectar++}j.ok.push(v);if(!S.edos.includes(v))S.edos.push(v);j.no=[];j.i++;msg='¡Sí!';bien();if(j.i==j.l.length)confeti()}
+ else if(!j.no.includes(v)){j.no.push(v);msg=`Ese es ${ESTADOS.find(e=>e.id==v).n}.`;if(j.no.length==3){j.ok.push(j.l[j.i]);msg='Era el que pinté de verde.';j.no=[];j.i++}mal()}},
+juegoE(v){juegoE={cap:v=='cap',l:mez(GRANDES.filter(e=>v!='cap'||!CAPITALES[e].includes(ESTADOS.find(x=>x.id==e).n))).slice(0,8),i:0,ok:[],no:[],pts:0};sel=null;msg='';return 1},
+finE(){juegoE=null;msg='';return 1},
+ropa(v){S.ropa=S.ropa==v?'':v;pip(784)},
+son(){S.son=!S.son;pip(660)},voz(){S.voz=!S.voz;huitzi('hola')},
+mas(v){const[k,n]=v.split(','),x=S.ses.x;x[k]+=+n;if(S.ses.m=='fra'&&x.n>x.d)x.n=x.d;pip(500+x[k]*30)},
+gira(){const x=S.ses.x;[x.f,x.c]=[x.c,x.f];pip(600,700)},
+ver(){S.ses.x.v++;pip(500+S.ses.x.v*80)},
+otro(){if(S.ses.m=='fra'){const d=R(5,10),a=R(1,d-3);S.ses.x={a,b:R(1,d-1-a),d,v:0}}else S.ses.x={a:R(3,6),n:R(1,4)*10+R(2,9),v:0}},
+pon(v){S.ses.x.v=v;pip(660)},
+idea(v){S.ses.x.v=+v;+v?mal():bien()},
+ayuda(){S.ses.x.ay=1;huitzi('ejemplo')},
+sig(){const s=S.ses,tot=s.d.length;s.i++;s.x=s.paso=='aprende'&&s.i<tot?{...INI[s.m][s.i]}:{};if(s.i>=tot)termina(s);else pip(600);return 1},
+can(v){const x=S.ses.x;x.n=(x.n||0)+ +v;x.t='';pip(400+x.n*40)},
+entrega(){const s=S.ses,x=s.x,d=s.d[s.i],h=x.n*d.c;if(h==d.t)bueno(`¡Perfecto! ${x.n} × ${d.c} = ${d.t}.`);else malo(`Llevas ${x.n} × ${d.c} = ${h}. ${h<d.t?'Faltan '+(d.t-h):'Sobran '+(h-d.t)} mangos.`)},
+pinta(v){const x=S.ses.x;x.p=x.p||[];x.p=x.p.includes(+v)?x.p.filter(i=>i!=v):[...x.p,+v];x.t='';pip(400+x.p.length*50)},
+sirve(){const s=S.ses,d=s.d[s.i],n=s.x.p.length,m=d.n*d.p/d.d;if(n==m)bueno(`¡Bien servido! ${n}/${d.p}${d.p!=d.d?` es lo mismo que ${d.n}/${d.d}`:' del queso'}.`);else malo(n<m?'Todavía falta queso.':'Serviste de más. Quita alguna parte.')},
+clas(v){const s=S.ses,c=CLASIFICA[s.d[s.i].i];+v==c[1]?bueno('¡Correcto! '+c[2]):malo('Todavía no. ¿Fabrica su alimento, come a otros o deshace restos?')},
+signo(v){const x=S.ses.x;if(v)x[v]=(x[v]||0)+1;else x.u=x.b=0;x.t='';pip(v=='b'?440:660)},
+talla(){const s=S.ses,x=s.x,n=(x.u||0)+(x.b||0)*5,d=s.d[s.i];if(n!=d.n)malo(`Eso vale ${n}. Buscamos ${d.n}.`);else if(x.u>4)malo('Vale lo mismo, pero cambia cinco puntos por una barra.');else bueno(`¡Escribiste ${n} como los mayas!`)},
+orden(v){const s=S.ses,x=s.x;x.e=x.e||[];if(+v==x.e.length){x.e.push(+v);x.t='';if(x.e.length==4)bueno('¡Quedó en orden!');else pip(600+x.e.length*60)}else malo(x.e.length?'Todavía no. ¿Qué tuvo que pasar antes?':'Busca lo primero de todo.')},
+caza(v){const s=S.ses,f=INTRUSAS[s.d[s.i].i];v==f[1]?bueno(`¡La atrapaste! «${v}» no tenía sentido ahí.`):malo('Esa sí queda. Pista: '+f[2])},
+leido(){S.ses.leyendo=false;return 1},releer(){S.ses.leyendo=true;return 1},
+resp(v){const s=S.ses,x=s.x,d=s.d[s.i];x.no=x.no||[];
+ if(d.o[v]===d.r){const sola=!x.no.length&&!x.ay;x.ok=1;x.g=1;s.reg[s.i]=sola?1:2;x.t=sola?['¡Muy bien!','¡Excelente!','¡Así se vuela!','¡Correcto!'][R(0,3)]:'¡Eso es! Lo lograste con ayuda.';if(d.k&&sola&&S.debil[d.k])S.debil[d.k]--;bien()}
+ else{x.no.push(+v);if(d.k)S.debil[d.k]=Math.min(5,(S.debil[d.k]||0)+1);if(x.no.length>1){x.ok=1;x.ay=1;s.reg[s.i]=0;x.t=`La respuesta es ${d.r}. ${d.p}`;huitzi('ejemplo',700)}else{x.t='Casi. Pista: '+d.p;huitzi('casi',700)}mal()}},
+oir(b){if(oyendo){oyendo=false;return 2}oyendo=true;const s=S.ses,d=s.d[s.i];const t=$('[data-a=oir] span');if(t)t.textContent='Parar';audio();
+ if(s.leyendo){const n='lec'+s.lec,yo=turno,texto=LECTURAS[s.lec].p.join(' ');carga(n).then(b=>{if(yo!=turno)return;if(b){vozF=suena(b);const f=vozF;f.onended=()=>{if(vozF==f){calla();oyendo=false}}}else habla(texto)})}
+ else habla(s.paso=='reto'?d.q+'. '+(d.l?d.o.join('. '):''):[...document.querySelectorAll('#app h2,#app p,#app .ops button')].map(e=>{const c=e.cloneNode(true);c.querySelectorAll('.fra').forEach(f=>f.textContent=f.getAttribute('aria-label'));return c.textContent}).join('. '));return 2},
+comparte(){const f=TARJ?.file;if(f&&navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).catch(e=>{if(e.name!='AbortError')planB()});else planB();return 2},
+async copiaCod(){const c=btoa(unescape(encodeURIComponent(JSON.stringify({...S,ses:null}))));const ok=await copia(c);aviso=ok?'Código copiado.':'Selecciona el código y cópialo.';dibuja();$('#codigo').value=c;return 2},
+ponCod(){try{const o=JSON.parse(decodeURIComponent(escape(atob($('#codigo').value.trim()))));if(!o||!o.listo)throw 0;S=sano(o);S.listo=true;aviso='Avance recuperado.'}catch{aviso='Ese código no funciona. Revisa que esté completo.'}return 1},
+pideBorra(){confirmar=true},noBorra(){confirmar=false},
+borra(){S=NUEVO();confirmar=false;vista='mapa';return 1}};
+let oyendo=false;
+const bueno=t=>{const x=S.ses.x;x.ok=1;x.t=t;bien()};
+// En los juegos, al segundo error aparece solo el ejemplo.
+const malo=t=>{const x=S.ses.x;x.t=t;x.f=(x.f||0)+1;mal();if(x.f==2&&!x.ay){x.ay=1;huitzi('ejemplo',700)}};
+
+/* ================= PINTAR ================= */
+const dibuja=mueve=>{const ini=!S.listo,act=document.activeElement,fk=act?.dataset?.a&&[act.dataset.a,act.dataset.v],enSes=vista=='mision'&&S.ses?.paso&&!S.ses.fin;
+ document.body.classList.toggle('sin',ini||!!enSes);
+ $('#nav').innerHTML=ini||enSes?'':`<nav aria-label="Secciones">${[['mapa','Mapa'],['album','Álbum'],['huitzi','Huitzi'],['familia','Familia']].map(n=>`<button data-a="ir" data-v="${n[0]}" ${vista==n[0]||(vista=='mision'&&n[0]=='mapa')?'aria-current="page"':''}>${ico(n[0])}${n[1]}</button>`).join('')}</nav>`;
+ $('#app').innerHTML=ini?V.bienvenida():V[vista]();
+ document.querySelectorAll('[data-pin]').forEach(b=>{const r=$(`path[data-v=${b.dataset.pin}]`).getBBox();b.style.left=(r.x+r.width/2+6)/805*100+'%';b.style.top=(r.y+r.height/2+4)/510*100+'%'});
+ if(mueve){scrollTo(0,0);$('#app h1[tabindex],#app h2[tabindex]')?.focus({preventScroll:true})}
+ else if(fk)[...document.querySelectorAll(`[data-a="${fk[0]}"]`)].find(b=>b.dataset.v==fk[1])?.focus({preventScroll:true});
+ preparaTarjeta()};
+const haz=async b=>{const s=S.ses;if(s?.paso=='reto'&&!s.fin){const n=Date.now();s.t+=Math.min(n-s.u,180000);s.u=n}
+ calla();document.querySelectorAll('.conf').forEach(c=>c.remove());if(b.dataset.a!='oir')oyendo=false;const r=await A[b.dataset.a](b.dataset.v);guarda();if(r!=2)dibuja(r==1)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)haz(b)});
+document.addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.matches('path[data-a]')){e.preventDefault();haz(e.target)}});
+document.addEventListener('submit',e=>{e.preventDefault();S.nombre=$('#nombre').value.trim();if(!S.nombre)return;S.listo=true;guarda();huitzi('hola');dibuja(1)});
+document.addEventListener('input',e=>{const t=e.target;if(t.id=='nombre'){S.nombre=t.value;if(S.listo)preparaTarjeta()}if(t.id=='tel')S.tel=t.value.replace(/\D/g,'').slice(0,15);if(t.id=='corte'){S.ses.x.k=+t.value;dibuja();$('#corte').focus()}guarda()});
+const empieza=d=>{let o=d?.S;if(!o)try{o=JSON.parse(localStorage.getItem(K))}catch{}
+ S=sano(o,true);vista=d?.vista||'mapa';if(S.ses)vista='mision';else if(vista=='mision')vista='mapa';
+ try{dibuja()}catch{S.ses=null;vista='mapa';dibuja()}};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,vista}));
+hot?.ready?hot.ready(empieza):empieza(hot?.data);
+if('serviceWorker'in navigator&&location.hostname.endsWith('.github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{});
