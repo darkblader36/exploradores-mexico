@@ -92,3 +92,5 @@ input[type=range]{padding:0;border:0;accent-color:var(--pink);background:none}
 @keyframes ala{to{transform:rotate(-32deg) scaleY(.75)}}@keyframes flota{to{transform:translateY(-8px)}}@keyframes salta{to{transform:translate(-50%,-116%)}}@keyframes pop{from{transform:scale(.3) rotate(-20deg);opacity:0}}@keyframes cae{to{transform:translateY(110vh) rotate(900deg)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}.conf{display:none}}
 p.lee{display:block}.row>.rueda:not(:only-of-type){width:calc(50% - 6px)}.tarl .fra{font-size:15px}
+.caja{border-radius:8px;min-height:78px;background:#d8a25c}.suel svg{width:26px;height:26px}.suel{gap:4px}.geo{display:block;width:100%;height:auto}.row>.geo{flex:1 1 180px}.ejem .geo{max-width:150px!important}
+.temas{list-style:none;padding:0;margin:0;display:grid;gap:6px;width:100%}.temas li{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:12px;background:#ffe9d6;color:#14282b}.temas b{color:#8a2d00}.temas .si{background:#dcf5e3}.temas .si b{color:#0b6632}

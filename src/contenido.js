@@ -32,16 +32,44 @@ const INTRUSAS=[['El panadero metió el pan al refrigerador para hornearlo.','re
 /* Orden de las misiones = orden en que se recomiendan. */
 const MISIONES={
  mul:{n:'El mercado de Oaxaca',tema:'Multiplicación',edo:'oax',art:'mango',col:'#ffb84a',sub:'Ayuda en un puesto de fruta y domina las tablas.',reto:'10 preguntas para ganar estrellas'},
+ div:{n:'Los campos de Sinaloa',tema:'División',edo:'sin',art:'jitomate',col:'#ffa99a',sub:'Reparte jitomates en cajas sin que nadie salga perdiendo.',reto:'10 preguntas para ganar estrellas'},
  lec:{n:'El bosque de las monarcas',tema:'Comprensión lectora',edo:'mic',art:'monarca',col:'#ffa07c',sub:'Lee historias y encuentra las pistas escondidas.',reto:'Una lectura y 8 preguntas'},
  fra:{n:'La quesería de Chihuahua',tema:'Fracciones',edo:'chh',art:'queso',col:'#ffe07a',sub:'Corta quesos en partes iguales y reparte sin equivocarte.',reto:'10 preguntas para ganar estrellas'},
+ pal:{n:'Los dinosaurios de Coahuila',tema:'Palabras y ortografía',edo:'coa',art:'dino',col:'#c9dd7d',sub:'Excava palabras: qué son, cómo suenan y cómo se escriben.',reto:'10 preguntas para ganar estrellas'},
  eco:{n:'El mar de las ballenas',tema:'Ecosistemas',edo:'bcs',art:'ballena',col:'#86d8f0',sub:'Descubre quién come a quién en el mar y el desierto.',reto:'10 preguntas para ganar estrellas'},
+ geo:{n:'Los tejidos de Chiapas',tema:'Figuras y medidas',edo:'chp',art:'textil',col:'#ffb3a0',sub:'Mide orillas, cuenta cuadros y lee el reloj.',reto:'10 preguntas para ganar estrellas'},
  may:{n:'La ciudad de los mayas',tema:'Los mayas',edo:'yuc',art:'piramide',col:'#a9dc82',sub:'Cuenta con puntos y barras y explora Chichén Itzá.',reto:'10 preguntas para ganar estrellas'}};
-const TODAS={...MISIONES,dia:{n:'Vuelo del día',tema:'Repaso del día',art:'sol',col:'#ffb3cd',sub:'Cinco preguntas de lo que ya viste.'}};
+const TODAS={...MISIONES,dia:{n:'Vuelo del día',tema:'Repaso del día',art:'sol',col:'#ffb3cd',sub:'Cinco preguntas de lo que ya viste.'},exa:{n:'Listo para cuarto',tema:'Examen general',art:'medalla',col:'#ffd466',sub:'14 preguntas de siete temas.'}};
+const SUELTAS=['dia','exa'];
 const HAB={tablas:'tablas de multiplicar',arreglo:'filas y columnas',falta:'número que falta',problema:'problemas con multiplicación',grande:'multiplicar números de dos cifras',diez:'multiplicar decenas',dato:'encontrar datos en el texto',idea:'idea principal',inferir:'deducir con pistas',vocab:'significado de palabras',orden:'orden de los hechos',proposito:'para qué se escribió el texto',
 leeF:'leer fracciones',compF:'comparar fracciones',eqF:'fracciones equivalentes',sumaF:'sumar fracciones',restaF:'restar fracciones',conjF:'fracción de una cantidad',
 cadena:'cadenas alimenticias',papel:'productores, consumidores y descomponedores',habitat:'seres vivos y su hábitat',cuida:'cuidado del ambiente',
+basicaD:'divisiones básicas',repartoD:'repartir en partes iguales',agrupaD:'formar grupos',restoD:'lo que sobra al dividir',inversaD:'relación entre multiplicar y dividir',grandeD:'dividir números de dos cifras',
+claseP:'sustantivos, adjetivos y verbos',acentoP:'sílaba fuerte y acentos',ortoP:'letras que se confunden',sinoP:'sinónimos y antónimos',puntoP:'mayúsculas y signos',
+perimG:'perímetro',areaG:'área',anguloG:'ángulos',figuraG:'figuras geométricas',relojG:'leer el reloj',
 numM:'números mayas',vidaM:'vida de los mayas',lugarM:'lugares mayas',cienciaM:'conocimientos mayas'};
 const BANCO={
+pal:[
+['claseP','¿Cuál palabra es un verbo?',['correr','rápido','zapato','azul'],'Un verbo dice lo que alguien hace.'],
+['claseP','En «El dinosaurio enorme dormía», ¿cuál es el adjetivo?',['enorme','dinosaurio','dormía','El'],'El adjetivo dice cómo es algo.'],
+['claseP','¿Cuál de estos es un sustantivo propio?',['Coahuila','ciudad','desierto','museo'],'Los nombres propios se escriben con mayúscula.'],
+['claseP','En «Lupita encontró un hueso», ¿qué palabra dice la acción?',['encontró','Lupita','hueso','un'],'Pregúntate: ¿qué hizo Lupita?'],
+['acentoP','¿Cuál es la sílaba más fuerte de «camión»?',['mión','ca','Las dos suenan igual','Ninguna'],'Dila en voz alta alargando cada sílaba.'],
+['acentoP','¿Cuál palabra es esdrújula?',['pájaro','camisa','reloj','árbol'],'Su sílaba fuerte es la antepenúltima, y siempre lleva acento escrito.'],
+['acentoP','¿Cuál está bien escrita?',['lápiz','lapiz','lapíz','lápis'],'Suena fuerte al principio: LÁ-piz.'],
+['acentoP','¿Cuál palabra es aguda?',['pared','mesa','música','libro'],'En las agudas, la fuerza va en la última sílaba.'],
+['ortoP','¿Cuál está bien escrita?',['había','avía','havía','abía'],'Viene de «haber», que lleva h y b.'],
+['ortoP','¿Cuál está bien escrita?',['hueso','ueso','huezo','güeso'],'Las palabras que empiezan con el sonido «ue» llevan h.'],
+['ortoP','El plural de «pez» es…',['peces','pezes','peses','pez'],'La z cambia por c antes de la e.'],
+['ortoP','¿Cuál está bien escrita?',['también','tanbién','tamvién','tanvién'],'Antes de b siempre va m.'],
+['sinoP','¿Qué palabra significa casi lo mismo que «veloz»?',['rápido','lento','pesado','alto'],'Los sinónimos tienen un significado parecido.'],
+['sinoP','¿Cuál es el antónimo de «antiguo»?',['moderno','viejo','grande','roto'],'Los antónimos significan lo contrario.'],
+['sinoP','¿Qué palabra significa casi lo mismo que «hallar»?',['encontrar','perder','romper','esconder'],'«Halló un fósil en la arena.» ¿Qué hizo?'],
+['sinoP','¿Cuál es el antónimo de «cerca»?',['lejos','junto','aquí','pronto'],'Busca lo contrario.'],
+['puntoP','¿Cuál oración está bien escrita?',['Ana vive en Saltillo.','ana vive en Saltillo.','Ana vive en saltillo.','Ana vive en Saltillo'],'Revisa la primera letra, los nombres propios y el punto final.'],
+['puntoP','¿Cuál pregunta está bien escrita?',['¿Dónde está el museo?','Dónde está el museo?','¿Dónde está el museo.','Dónde está el museo.'],'En español la pregunta se abre y se cierra.'],
+['puntoP','¿Dónde van las comas? «Compré pan leche huevos y queso.»',['Compré pan, leche, huevos y queso.','Compré, pan leche huevos y queso.','Compré pan leche, huevos, y, queso.','Compré pan leche huevos, y queso.'],'Las comas separan los elementos de una lista. Antes de «y» no hace falta.'],
+['puntoP','¿Para qué sirve el punto final?',['Para avisar que el texto terminó','Para hacer una pregunta','Para gritar','Para separar sílabas'],'Piensa en dónde lo pones siempre.']],
 eco:[
 ['cadena','¿Qué necesita una planta para fabricar su alimento?',['Luz del sol, agua y aire','Comer insectos','Dormir de día','Sal del mar'],'Piensa en qué le falta a una planta dentro de un cajón oscuro.'],
 ['cadena','Una planta es comida por un chapulín y el chapulín por una lagartija. ¿Quién va primero en la cadena?',['La planta','El chapulín','La lagartija','Todos a la vez'],'Las cadenas empiezan con quien fabrica su propio alimento.'],
@@ -78,19 +106,32 @@ const ORDENA=[{t:'Chocolate de la abuela',e:['La abuela tostó el cacao.','Moli�
 /* Clasifica: nombre, cajón correcto y por qué */
 const CAJONES=['Productor','Consumidor','Descomponedor'];
 const CLASIFICA=[['Cardón gigante',0,'Fabrica su alimento con la luz del sol.'],['Ballena gris',1,'Come animalitos del fondo del mar.'],['Hongo',2,'Deshace restos de plantas y animales.'],['Alga marina',0,'Usa la luz del sol dentro del agua.'],['Coyote',1,'Busca su alimento: come animales y frutos.'],['Bacterias del suelo',2,'Convierten restos en nutrientes.'],['Colibrí',1,'Bebe néctar y come insectos.'],['Mezquite',0,'Es un árbol: fabrica su propio alimento.']];
+const GRUPOS={eco:{p:'¿Qué papel tiene en el ecosistema?',caj:CAJONES,l:CLASIFICA,ay:'¿Fabrica su alimento, come a otros o deshace restos?'},
+pal:{p:'¿Qué tipo de palabra es?',caj:['Sustantivo: nombra','Adjetivo: dice cómo es','Verbo: dice qué hace'],l:[['hueso',0,'Nombra una cosa.'],['excavar',2,'Es algo que se hace.'],['gigante',1,'Dice cómo es algo: un animal gigante.'],['museo',0,'Nombra un lugar.'],['caminar',2,'Es una acción.'],['filoso',1,'Dice cómo es algo: un diente filoso.'],['desierto',0,'Nombra un lugar.'],['descubrir',2,'Es una acción.']],ay:'¿Nombra algo, dice cómo es o dice qué hace?'}};
+/* Sílaba más fuerte: sílabas y posición */
+const TONICAS=[['ca','mi','sa',1],['re','loj',1],['mú','si','ca',0],['di','no','sau','rio',2],['can','ción',1],['lá','piz',0],['te','lé','fo','no',1],['mon','ta','ña',1],['pa','pel',1],['pá','ja','ro',0]];
 const ESTAMPAS=[
 ['mul','juega','mango','Mango','México es uno de los países que más mangos produce.'],
 ['mul','reto','jarron','Barro negro','San Bartolo Coyotepec, en Oaxaca, es famoso por esta cerámica.'],
 ['mul','tres','flor','Cempasúchil','Su color y aroma adornan las ofrendas de Día de Muertos.'],
+['div','juega','jitomate','Jitomate','Sinaloa es uno de los estados que más jitomate cosechan. Los nahuas lo llamaban xitomatl.'],
+['div','reto','camaron','Camarón','En las costas de Sinaloa se pesca y se cría muchísimo camarón.'],
+['div','tres','tambora','Tambora','Es el gran tambor que marca el ritmo de la banda sinaloense.'],
 ['lec','juega','monarca','Mariposa monarca','Viaja miles de kilómetros para pasar el invierno en México.'],
 ['lec','reto','guitarra','Guitarra de Paracho','En este pueblo de Michoacán muchas familias hacen guitarras.'],
 ['lec','tres','oyamel','Oyamel','Es el árbol donde se agrupan las monarcas en invierno.'],
 ['fra','juega','queso','Queso menonita','Se hizo famoso en las comunidades menonitas de Chihuahua.'],
 ['fra','reto','manzana','Manzana','Chihuahua es el estado que más manzanas cosecha en México.'],
 ['fra','tres','tren','Tren Chepe','Cruza las Barrancas del Cobre entre túneles y puentes.'],
+['pal','juega','dino','Dinosaurio','En Coahuila se han encontrado muchos huesos de dinosaurio.'],
+['pal','reto','fosil','Fósil de amonita','Era un animal marino. Prueba que el desierto de Coahuila fue mar.'],
+['pal','tres','sarape','Sarape de Saltillo','Se teje con muchos colores que cambian poco a poco.'],
 ['eco','juega','ballena','Ballena gris','Nada miles de kilómetros para tener a sus crías en México.'],
 ['eco','reto','cardon','Cardón','Es uno de los cactus más altos del mundo.'],
 ['eco','tres','tortuga','Tortuga marina','Regresa a poner sus huevos en la zona donde nació.'],
+['geo','juega','textil','Tejido de los Altos','Las figuras de los tejidos de Chiapas cuentan historias.'],
+['geo','reto','marimba','Marimba','Cada tecla de madera mide distinto, y por eso suena distinto.'],
+['geo','tres','cafe','Café','Chiapas es el estado que más café produce en México.'],
 ['may','juega','piramide','El Castillo','Sus cuatro escaleras y la plataforma suman 365, como los días del año.'],
 ['may','reto','mazorca','Maíz','Los mayas contaban que las personas fueron hechas de maíz.'],
 ['may','tres','flamenco','Flamenco','Su color rosa viene de lo que come. Vive en las costas de Yucatán.']];
