@@ -1,6 +1,6 @@
 # Exploradores de México
 
-Juego educativo para repasar tercero y entrar a cuarto de primaria. Con el colibrí Huitzi se recorren nueve misiones: números grandes, multiplicación, división, comprensión lectora, fracciones, palabras y ortografía, ecosistemas, figuras y medidas, y los mayas. Cada una tiene Aprende, Juega y Reto, con pistas y ejemplos simples.
+Juego educativo para repasar tercero y entrar a cuarto de primaria. Con el colibrí Huitzi además de tablas relámpago, un diario y un plan de cada día, se recorren nueve misiones: números grandes, multiplicación, división, comprensión lectora, fracciones, palabras y ortografía, ecosistemas, figuras y medidas, y los mayas. Cada una tiene Aprende, Juega y Reto, con pistas y ejemplos simples.
 
 ## Archivos
 - `src/contenido.js`: misiones, lecturas, preguntas y estampas.

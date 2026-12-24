@@ -169,3 +169,18 @@ const ESTAMPAS=[
 ['may','tres','flamenco','Flamenco','Su color rosa viene de lo que come. Vive en las costas de Yucatán.']];
 const COMO={juega:'Termina «Juega»',reto:'Termina el «Reto»',tres:'Consigue 3 estrellas'};
 const ROPA=[['sombrero','Sombrero',15],['lentes','Lentes de sol',35],['bufanda','Bufanda',60],['flores','Corona de flores',90],['audifonos','Audífonos',130],['corona','Corona de rey',180]];
+/* Diario: idea y preguntas que ayudan a empezar */
+const DIARIO=[
+['El mejor lugar que conozco',['¿Dónde está?','¿Qué se ve, se oye y se huele ahí?','¿Por qué te gusta?']],
+['Si yo fuera un colibrí',['¿A dónde volarías primero?','¿Qué verías desde arriba?','¿Quién iría contigo?']],
+['Mi comida favorita, paso a paso',['¿Qué ingredientes lleva?','¿Qué se hace primero, después y al final?','¿Con quién te gusta comerla?']],
+['Una carta para alguien que extraño',['¿A quién le escribes?','¿Qué le quieres contar?','¿Cómo te vas a despedir?']],
+['El día que algo salió mal',['¿Qué pasó?','¿Cómo te sentiste?','¿Qué aprendiste?']],
+['Un animal que merece ser famoso',['¿Cómo es?','¿Qué sabe hacer?','¿Por qué deberíamos cuidarlo?']],
+['Encontré una puerta secreta',['¿Dónde estaba?','¿Qué había del otro lado?','¿Cómo regresaste?']],
+['Así es mi mejor amigo o amiga',['¿Cómo es?','¿A qué juegan?','¿Qué hizo una vez por ti?']],
+['Un cambio para mi escuela',['¿Qué cambiarías?','¿Por qué hace falta?','¿Cómo se podría lograr?']],
+['El invento que necesito',['¿Qué problema resuelve?','¿Cómo funciona?','¿Qué nombre le pones?']],
+['Lo que aprendí esta semana',['¿Qué fue lo más interesante?','¿Qué te costó trabajo?','¿Qué quieres saber ahora?']],
+['Entrevisté a alguien de mi familia',['¿A quién entrevistaste?','¿A qué jugaba de niño o niña?','¿Qué respuesta te sorprendió?']]];
+const REVISA=['Empecé con mayúscula','Terminé las ideas con punto','Puse mayúscula en los nombres','Lo leí en voz alta y se entiende'];
