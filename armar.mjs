@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 const lee=f=>fs.readFileSync(f,'utf8');
-const html=lee('plantilla.html').replace('__ESTILO__',()=>lee('src/estilo.css')).replace('__MAPA__',()=>lee('mapa.json').trim()).replace('__CODIGO__',()=>['contenido','dibujos','app'].map(f=>lee(`src/${f}.js`)).join('\n'));
+const html=lee('plantilla.html').replace('__ESTILO__',()=>lee('src/estilo.css')).replace('__MAPA__',()=>lee('mapa.json').trim()).replace('__CODIGO__',()=>['contenido','dibujos','lecciones','app'].map(f=>lee(`src/${f}.js`)).join('\n'));
 fs.writeFileSync('index.html',html);
 const audios=fs.readdirSync('audio').filter(f=>f.endsWith('.mp3')).map(f=>'audio/'+f);
 const h=createHash('sha1').update(html);for(const a of audios)h.update(fs.readFileSync(a));

@@ -4,6 +4,7 @@ Juego educativo para repasar tercero y entrar a cuarto de primaria. Con el colib
 
 ## Archivos
 - `src/contenido.js`: misiones, lecturas, preguntas y estampas.
+- `src/lecciones.js`: sección «Porqués», con la explicación de cada tema.
 - `src/dibujos.js`, `src/estilo.css`, `src/app.js`: dibujos, diseño y funcionamiento.
 - `audio/`: voz de Huitzi y sonidos.
 - `mapa.json`: contornos de los estados.
