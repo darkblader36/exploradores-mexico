@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es-MX"><head><meta charset="utf-8">
+<title>Exploradores de México</title>
+<meta name="claude:search" content="Juego educativo en español para repasar tercero y entrar a cuarto de primaria en México. El niño recorre un mapa ilustrado de los 32 estados con un colibrí, completa misiones de multiplicación y comprensión lectora, junta estampas y comparte su resultado por WhatsApp. Mapa colorido sobre mar turquesa; app de estudio, quiz, trivia.">
+<meta name="apple-mobile-web-app-title" content="Exploradores">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#14282b;--soft:#e3f6f4;--line:#9fcfcd;--mar:#0a7480;--pink:#d01f6b;--sol:#ffc93c;--ok:#176b3a;--mal:#a33a00;--link:#b01458}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0a2226;--ink:#eefafa;--soft:#123940;--line:#2f656c;--mar:#07363d;--ok:#7fe0a4;--mal:#ffb48a;--link:#ff8fbd}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0a2226;--ink:#eefafa;--soft:#123940;--line:#2f656c;--mar:#07363d;--ok:#7fe0a4;--mal:#ffb48a;--link:#ff8fbd}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,6vw,48px)}h2{font-size:clamp(26px,4vw,36px)}h3{font-size:22px}
+p{margin:0;max-width:65ch}
+button,.btn{font:900 17px/1.2 Nunito,sans-serif;min-height:48px;padding:10px 20px;border:0;border-radius:14px;cursor:pointer;color:var(--ink);background:var(--soft);display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;touch-action:manipulation}
+.pri{background:var(--pink);color:#fff;box-shadow:0 4px 0 #8c1046}.pri:active{transform:translateY(3px);box-shadow:0 1px 0 #8c1046}
+.wa{background:#0b7a3e;color:#fff;box-shadow:0 4px 0 #064d26}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--sol);outline-offset:3px;box-shadow:0 0 0 3px #14282b}
+h1:focus,h2:focus{outline:0;box-shadow:none}
+input,textarea{font:700 17px Nunito,sans-serif;width:100%;min-height:48px;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+label{display:grid;gap:6px;font-weight:700}
+.band{padding:clamp(22px,4vw,48px) max(5vw,16px)}.in{max-width:1120px;margin:auto}
+.col{display:grid;gap:18px;justify-items:start}.col>*{max-width:100%}.full{width:100%}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.mar{background:var(--mar);color:#fff}
+nav{display:grid;grid-template-columns:repeat(4,1fr);position:sticky;top:0;z-index:5;background:var(--pink)}
+nav button{background:none;color:#fff;border-radius:0;padding:10px 2px;font-size:16px}
+nav [aria-current]{background:var(--sol);color:#14282b}
+.hero{display:grid;gap:16px;align-items:center}
+.saluda{display:grid;grid-template-columns:clamp(110px,28vw,210px) 1fr;gap:14px;align-items:center}
+.globo{background:#fff;color:#14282b;padding:14px 18px;border-radius:20px 20px 20px 4px;font-weight:700}
+.globo b{color:#a80f51}
+.mapa{position:relative}.mapa>svg{display:block;width:100%;height:auto;overflow:visible}
+.mapa>svg path{fill:#ffe9b8;stroke:#0a5962;stroke-width:1.2;cursor:pointer}
+.mapa>svg path.c0{fill:#ffb52e}.mapa>svg path.c1{fill:#ff8a5c}.mapa>svg path.c2{fill:#8fd06a}.mapa>svg path.c3{fill:#f7d154}
+.mapa>svg path.mis{fill:#ff6fa8}.mapa>svg path.sel{fill:#fff;stroke-width:3}.mapa>svg path.bien{fill:#5fcf74}.mapa>svg path.mal{fill:#c9c2b4}
+.sombra{fill:#043c44!important;stroke:none!important;pointer-events:none}
+.pin{position:absolute;transform:translate(-50%,-100%);width:48px;height:54px;padding:0;background:none;min-height:0}
+.pin svg{width:44px;height:52px}
+@media(min-width:900px){.hero{grid-template-columns:330px 1fr}.saluda{grid-template-columns:1fr}.saluda .ave{max-width:270px}}
+.boletos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+.boleto{background:var(--soft);border-radius:20px;padding:20px;display:grid;gap:12px;grid-template-columns:78px 1fr;align-items:center}
+.boleto button{grid-column:1/-1}
+.pronto{display:flex;flex-wrap:wrap;gap:8px 26px;padding:0;margin:0;list-style:none}
+.est{display:inline-flex;gap:3px}.est svg{width:24px;height:24px;fill:var(--line)}.est .on{fill:#f0a800}
+.pasos{display:grid;gap:12px;width:100%;padding:0;margin:0;list-style:none}
+.pasos button{width:100%;justify-content:space-between;text-align:left;padding:16px 20px}
+.barra{height:14px;border-radius:9px;background:var(--soft);overflow:hidden;width:100%}.barra i{display:block;height:100%;background:var(--sol);border-radius:9px}
+.mesa{background:var(--soft);border-radius:20px;padding:clamp(14px,3vw,24px);width:100%}
+.mesa button:not(.fr){background:var(--bg)}.mar .saluda button{background:var(--sol);color:#14282b}main>.mar:only-child{min-height:calc(100vh - 48px);min-height:calc(100dvh - 48px)}
+.can{display:flex;flex-wrap:wrap;gap:12px;min-height:92px}
+.canasta{background:#c98238;border-radius:8px 8px 24px 24px;border-top:7px solid #8a4f17;padding:7px 9px 11px;display:flex;flex-wrap:wrap;gap:3px;width:98px;align-content:start;justify-content:center}
+.canasta svg{width:22px;height:22px}
+.arr{display:grid;gap:5px;width:max-content;max-width:100%}.arr svg{width:clamp(20px,6vw,34px);height:auto}
+.arr .b{background:var(--sol);border-radius:7px}
+.arr span{display:grid;padding:2px}
+.cuenta{font:400 clamp(24px,6vw,38px)/1.2 "Lilita One",sans-serif}
+.ops{display:grid;gap:12px;width:100%;grid-template-columns:repeat(2,1fr)}.ops.largo{grid-template-columns:1fr}
+.ops button{border:3px solid var(--line);background:var(--bg);min-height:60px;font-size:22px}.ops.largo button{font-size:17px;justify-content:flex-start;text-align:left}
+.ops .si{border-color:var(--ok);color:var(--ok);opacity:1}.ops .no{text-decoration:line-through}
+.aviso{padding:14px 18px;border-radius:14px;background:var(--soft);font-weight:700;width:100%}.aviso.si{color:var(--ok)}.aviso.no{color:var(--mal)}
+.lee{font-size:19px;line-height:1.65;display:grid;gap:12px}.lee mark{background:var(--sol);color:#14282b;border-radius:5px;padding:0 3px}
+.fr{padding:3px 5px;min-height:44px;font-weight:500;font-size:19px;background:none;border-bottom:3px dotted var(--line);border-radius:5px;display:inline;text-align:left;line-height:1.5}
+.fr.si{background:var(--sol);color:#14282b}.fr.no{opacity:.45}
+input[type=range]{padding:0;border:0;accent-color:var(--pink);background:none}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,155px),1fr));gap:20px}
+.timbre{background:#fff;color:#14282b;padding:12px;display:grid;gap:8px;align-content:start;outline:5px dotted var(--mar);outline-offset:-3px;font-size:15px;line-height:1.35}
+.timbre svg{width:100%;height:auto;display:block}.timbre.falta svg{filter:grayscale(1) brightness(1.1);opacity:.28}
+.hist{width:100%;border-collapse:collapse}.hist td,.hist th{text-align:left;padding:10px 6px;border-bottom:1px solid var(--line);font-size:15px}
+.fam{display:grid;gap:32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.ala{transform-origin:112px 114px;animation:ala .22s infinite alternate ease-in-out}.ala2{animation-delay:-.1s}
+.ave{width:100%;height:auto;overflow:visible;animation:flota 3s infinite alternate ease-in-out}
+@keyframes ala{to{transform:rotate(-32deg) scaleY(.75)}}@keyframes flota{to{transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<div id="nav"></div><main id="app"></main><div id="voz" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
+<script>
+// Mapa: @svg-maps/mexico, Victor Cazanave, CC BY 4.0
+const ESTADOS=__MAPA__;
+</script>
+<script>
+{
+/* ================= CONTENIDO (aquí se agregan temas) ================= */
+const CAPITALES={agu:'Aguascalientes',bcn:'Mexicali',bcs:'La Paz',cam:'San Francisco de Campeche',chp:'Tuxtla Gutiérrez',chh:'Chihuahua',coa:'Saltillo',col:'Colima',dur:'Victoria de Durango',gua:'Guanajuato',gro:'Chilpancingo',hid:'Pachuca',jal:'Guadalajara',cmx:'',mex:'Toluca',mic:'Morelia',mor:'Cuernavaca',nay:'Tepic',nle:'Monterrey',oax:'Oaxaca de Juárez',pue:'Puebla',que:'Querétaro',roo:'Chetumal',slp:'San Luis Potosí',sin:'Culiacán',son:'Hermosillo',tab:'Villahermosa',tam:'Ciudad Victoria',tla:'Tlaxcala',ver:'Xalapa',yuc:'Mérida',zac:'Zacatecas'};
+const GRANDES=['bcn','bcs','son','chh','coa','nle','tam','sin','dur','zac','jal','mic','gro','oax','ver','chp','yuc','roo','cam','slp'];
+const MISIONES={
+ mul:{n:'El mercado de Oaxaca',tema:'Multiplicación',edo:'oax',art:'mango',sub:'Ayuda en un puesto de fruta y domina las tablas.'},
+ lec:{n:'El bosque de las monarcas',tema:'Comprensión lectora',edo:'mic',art:'monarca',sub:'Lee historias y encuentra las pistas escondidas.'}};
+const PRONTO=[['Fracciones','Chihuahua'],['Ecosistemas','Baja California Sur'],['Los mayas','Yucatán']];
+const HAB={tablas:'tablas de multiplicar',arreglo:'filas y columnas',falta:'número que falta',problema:'problemas con multiplicación',grande:'multiplicar números de dos cifras',diez:'multiplicar decenas',dato:'encontrar datos en el texto',idea:'idea principal',inferir:'deducir con pistas',vocab:'significado de palabras',orden:'orden de los hechos',proposito:'para qué se escribió el texto'};
+const LECTURAS=[
+{t:'Mina, la monarca viajera',p:['Cuando el frío llegó al sur de Canadá, Mina abrió sus alas anaranjadas. Nunca había hecho el viaje, pero algo dentro de ella le decía hacia dónde volar: al sur, siempre al sur.','Voló de día y descansó de noche. Cruzó campos, ríos y ciudades. En cada parada bebía el néctar de las flores, porque necesitaba energía para recorrer más de cuatro mil kilómetros.','Una tarde, una tormenta sacudió los árboles. Mina se escondió bajo una hoja y esperó, temblando. Cuando salió el sol, sacudió las gotas de sus alas y siguió adelante.','En los últimos días de octubre llegó a un bosque de oyameles en Michoacán. ¡Había millones de mariposas! Se apretaban unas con otras en las ramas para darse calor. En el pueblo, la gente preparaba las ofrendas del Día de Muertos.','—Ya llegaron —dijo una abuela mirando al cielo, y sonrió como quien recibe una visita muy querida.'],
+q:[['dato','¿Dónde empezó el viaje de Mina?',['En el sur de Canadá','En Michoacán','En una ciudad de Oaxaca','En el mar'],'Vuelve a leer la primera oración.'],
+['dato','¿Para qué bebía néctar en cada parada?',['Para tener energía','Para esconderse','Para llevarlo a su nido','Para dormir'],'Busca la palabra «porque» en el segundo párrafo.'],
+['inferir','¿Por qué temblaba Mina bajo la hoja?',['Porque la tormenta la asustó y tenía frío','Porque estaba muy contenta','Porque tenía hambre de néctar','Porque vio a la abuela'],'¿Qué estaba pasando en el cielo en ese momento?'],
+['orden','¿Qué pasó justo después de la tormenta?',['Mina sacudió sus alas y siguió volando','Mina regresó a Canadá','La abuela sonrió','Mina abrió sus alas por primera vez'],'Lee el final del tercer párrafo.'],
+['dato','¿Para qué se apretaban las mariposas en las ramas?',['Para darse calor','Para pelear por comida','Para esconderse de la abuela','Para poder cantar'],'La respuesta está en el cuarto párrafo.'],
+['vocab','¿Qué son los oyameles?',['Árboles','Mariposas','Flores de ofrenda','Montañas'],'El texto dice «un bosque de oyameles». ¿De qué está hecho un bosque?'],
+['inferir','¿Qué sintió la abuela al ver a las mariposas?',['Alegría y cariño','Miedo','Enojo','Aburrimiento'],'Fíjate en su sonrisa y en las palabras «visita muy querida».'],
+['idea','¿De qué trata principalmente la historia?',['Del largo viaje de una monarca hasta Michoacán','De cómo se pone una ofrenda','De las tormentas de Canadá','De una abuela que cuida árboles'],'¿Qué respuesta habla de toda la historia y no solo de una parte?']]},
+{t:'El papalote de Tomás',p:['Tomás quería ganar el concurso de papalotes de su escuela. El lunes juntó carrizo, papel de China y un hilo largo. Trabajó muy rápido y no le puso cola al papalote, porque ya quería volarlo.','El martes lo probó en el parque. El papalote subió un poco, dio tres vueltas locas y cayó de cabeza en un charco. Tomás apretó los labios y miró el papel roto.','—¿Qué crees que le faltó? —preguntó su hermana Lucía.','Tomás observó los papalotes de otros niños. Todos tenían una cola larga que se movía con el viento.','El miércoles hizo otro, esta vez con calma. Le amarró una cola de tiras de tela y revisó cada nudo.','El viernes, su papalote voló derechito hasta parecer un punto de color. Tomás no ganó el primer lugar, pero no dejaba de sonreír. Esa noche ya estaba dibujando el siguiente.'],
+q:[['dato','¿Qué día probó Tomás su primer papalote?',['El martes','El lunes','El miércoles','El viernes'],'Busca el día en que fue al parque.'],
+['inferir','¿Por qué cayó el primer papalote?',['Porque no tenía cola','Porque estaba lloviendo','Porque Lucía lo soltó','Porque el hilo era corto'],'¿Qué tenían los papalotes de los otros niños?'],
+['inferir','¿Cómo se sintió Tomás cuando apretó los labios?',['Desilusionado','Divertido','Con sueño','Orgulloso'],'Acababa de ver roto su papalote. ¿Cómo te sentirías tú?'],
+['dato','¿De qué hizo la cola del segundo papalote?',['De tiras de tela','De papel de China','De carrizo','De hojas'],'Lee lo que hizo el miércoles.'],
+['orden','¿Qué hizo Tomás antes de construir el segundo papalote?',['Observó los papalotes de otros niños','Ganó el concurso','Dibujó el siguiente','Voló su papalote el viernes'],'Fíjate en lo que pasó entre el martes y el miércoles.'],
+['vocab','«Hasta parecer un punto de color» quiere decir que el papalote…',['voló muy alto','se rompió','era muy pequeño','tenía puntos pintados'],'¿Cómo se ven las cosas cuando están muy lejos?'],
+['inferir','¿Por qué sonreía Tomás aunque no ganó?',['Porque logró que su papalote volara bien','Porque le dieron el primer lugar','Porque se burló de los demás','Porque ya no haría papalotes'],'Compara el papalote del martes con el del viernes.'],
+['idea','¿Qué enseñanza deja la historia?',['Podemos aprender de los errores e intentarlo de nuevo','Hay que hacer todo muy rápido','Solo importa ganar','Es mejor no participar'],'Piensa en lo que cambió Tomás la segunda vez.']]},
+{t:'El colibrí, pequeño gigante',p:['El colibrí es una de las aves más pequeñas del mundo. Vive solo en el continente americano, y en México hay más de cincuenta especies.','Sus alas se mueven tan rápido que casi no se ven: muchas especies las baten más de cincuenta veces por segundo. Por eso puede quedarse quieto en el aire, como un helicóptero, y también volar hacia atrás.','Volar así gasta muchísima energía. Para recuperarla, el colibrí visita cientos de flores cada día y bebe su néctar con una lengua larga. También come insectos diminutos.','Mientras come, el polen se pega a su cabeza y a su pico. Al llegar a otra flor, deja ahí un poco de ese polen y ayuda a que se formen semillas. A esto se le llama polinizar.','Los mexicas lo llamaban huitzilin y lo relacionaban con los guerreros valientes. Si quieres ayudar a los colibríes, siembra flores con forma de tubo y no uses insecticidas.'],
+q:[['dato','¿En qué parte del mundo viven los colibríes?',['Solo en el continente americano','En todos los continentes','Solo en Europa','Solo en el desierto'],'Está en el primer párrafo.'],
+['dato','¿Con qué compara el texto al colibrí quieto en el aire?',['Con un helicóptero','Con un avión','Con un papalote','Con una mariposa'],'Busca la palabra «como» en el segundo párrafo.'],
+['inferir','¿Qué pasaría si un colibrí no encontrara flores ni insectos?',['Se quedaría sin energía','Volaría más rápido','Crecería más','Haría más semillas'],'¿Para qué visita tantas flores?'],
+['vocab','¿Qué significa «polinizar» en este texto?',['Llevar polen de una flor a otra','Beber agua','Volar hacia atrás','Hacer un nido'],'El cuarto párrafo lo explica justo antes de decir la palabra.'],
+['orden','¿Qué pasa primero para que el colibrí polinice?',['El polen se pega a su cabeza y pico','Deja polen en otra flor','Se forman las semillas','Nace una planta nueva'],'Imagina al colibrí en la primera flor.'],
+['vocab','«Insectos diminutos» son insectos…',['muy pequeños','muy peligrosos','muy coloridos','muy lentos'],'Piensa en el tamaño del pico del colibrí.'],
+['proposito','¿Para qué se escribió este texto?',['Para informarnos sobre el colibrí','Para contar un cuento inventado','Para vender flores','Para dar una receta'],'¿El texto da datos reales o cuenta una fantasía?'],
+['idea','¿Cuál es la idea principal del texto?',['El colibrí es pequeño, pero tiene capacidades sorprendentes y ayuda a las plantas','Los helicópteros se parecen a las aves','Las flores tienen forma de tubo','Los mexicas eran guerreros'],'Busca la respuesta que resume casi todos los párrafos.']]}];
+const ORDENA=[{t:'Chocolate de la abuela',e:['La abuela tostó el cacao.','Molió el cacao con azúcar y canela.','Lo puso en agua caliente y lo batió con el molinillo.','Sirvió las tazas con mucha espuma.']},{t:'La semilla de Inés',e:['Inés enterró un frijol en una maceta.','Regó la tierra durante varios días.','Salió un brote verde.','La planta creció y dio vainas nuevas.']}];
+const INTRUSAS=[['El panadero metió el pan al refrigerador para hornearlo.','refrigerador','¿Dónde se hornea el pan?'],['En la noche más oscura, el sol iluminaba el camino.','sol','¿Qué vemos en el cielo de noche?'],['La tortuga ganó porque corría lentísimo como un rayo.','lentísimo','¿Cómo es un rayo?'],['Sofía abrió su paraguas porque empezó a temblar y no quería mojarse.','temblar','¿Qué nos moja?'],['El pez nadaba feliz entre las nubes del río.','nubes','¿Qué hay dentro de un río?'],['Mi abuelo usa lentes para escuchar mejor las letras del periódico.','escuchar','¿Qué hacemos con las letras?']];
+const ESTAMPAS=[
+['mul','juega','mango','Mango','México es uno de los países que más mangos produce.'],
+['mul','reto','jarron','Barro negro','San Bartolo Coyotepec, en Oaxaca, es famoso por esta cerámica.'],
+['mul','tres','flor','Cempasúchil','Su color y aroma adornan las ofrendas de Día de Muertos.'],
+['lec','juega','monarca','Mariposa monarca','Viaja miles de kilómetros para pasar el invierno en México.'],
+['lec','reto','guitarra','Guitarra de Paracho','En este pueblo de Michoacán muchas familias hacen guitarras.'],
+['lec','tres','oyamel','Oyamel','Es el árbol donde se agrupan las monarcas en invierno.']];
+const COMO={juega:'Termina «Juega»',reto:'Termina el «Reto»',tres:'Consigue 3 estrellas'};
+const ROPA=[['sombrero','Sombrero',15],['lentes','Lentes de sol',35],['bufanda','Bufanda',60],['flores','Corona de flores',90]];
+
+/* ================= DIBUJOS ================= */
+const ART={
+mango:'<ellipse cx="52" cy="58" rx="33" ry="38" transform="rotate(28 52 58)" fill="#ffab1f"/><path d="M31 82C50 98 82 82 82 48 88 82 60 104 31 82Z" fill="#e8591c"/><path d="M36 42C40 32 48 27 56 27" stroke="#ffe08a" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M66 25C68 8 84 4 97 10 92 24 80 29 66 25Z" fill="#2f9e4f"/>',
+jarron:'<path d="M38 12H62L58 34C86 44 88 84 62 94H38C12 84 14 44 42 34Z" fill="#2b2e36"/><path d="M62 12 58 34C86 44 88 84 62 94H52C72 78 68 48 52 36L54 12Z" fill="#14161c"/><path d="M28 54C24 64 26 74 32 80" stroke="#8d95a8" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M24 62 34 54 44 62 54 54 64 62 74 54" stroke="#aab2c4" stroke-width="3" fill="none"/>',
+flor:'<path d="M50 60V98" stroke="#2f8a45" stroke-width="6"/><path d="M50 88C64 74 76 76 82 80 74 92 62 94 50 88Z" fill="#3aa757"/>'+[[36,12,'#e86a00'],[26,10,'#ff9210'],[14,8,'#ffb938']].map(([r,n,c])=>Array.from({length:n},(_,i)=>`<circle cx="${50+r*.72*Math.cos(i*6.283/n)}" cy="${40+r*.72*Math.sin(i*6.283/n)}" r="${r*.36}" fill="${c}"/>`).join('')).join('')+'<circle cx="50" cy="40" r="8" fill="#ffd765"/>',
+monarca:'<g stroke="#1d1410" stroke-width="5" stroke-linejoin="round" fill="#f47b14"><path d="M48 46C36 14 10 10 5 20 3 44 22 58 48 56Z"/><path d="M52 46C64 14 90 10 95 20 97 44 78 58 52 56Z"/><path d="M48 56C26 56 14 74 24 88 38 92 48 74 48 56Z"/><path d="M52 56C74 56 86 74 76 88 62 92 52 74 52 56Z"/></g><g stroke="#1d1410" stroke-width="3" fill="none"><path d="M46 50 14 22M46 53 12 38M54 50 86 22M54 53 88 38M47 60 28 82M53 60 72 82M48 36C46 24 42 20 37 18M52 36C54 24 58 20 63 18"/></g><rect x="46" y="34" width="8" height="44" rx="4" fill="#1d1410"/><g fill="#fff"><circle cx="9" cy="24" r="2"/><circle cx="91" cy="24" r="2"/><circle cx="24" cy="84" r="2"/><circle cx="76" cy="84" r="2"/></g>',
+guitarra:'<g transform="rotate(28 50 50)"><rect x="45" y="2" width="10" height="52" fill="#5a2e12"/><rect x="42" y="0" width="16" height="12" rx="3" fill="#3b1c0a"/><path d="M50 40C70 38 68 56 64 62 78 74 72 98 50 98 28 98 22 74 36 62 32 56 30 38 50 40Z" fill="#e09a45"/><path d="M50 40C70 38 68 56 64 62 78 74 72 98 50 98 68 88 62 70 54 62 60 54 58 42 50 40Z" fill="#b96d24"/><circle cx="50" cy="62" r="8" fill="#3b1c0a"/><rect x="40" y="82" width="20" height="5" fill="#3b1c0a"/><path d="M47 8V84M50 8V84M53 8V84" stroke="#fff3d6" stroke-width="1"/></g>',
+oyamel:'<rect x="45" y="80" width="10" height="18" fill="#6e4020"/><path d="M50 2 66 30H59L76 56H66L86 84H14L34 56H24L41 30H34Z" fill="#23834b"/><path d="M50 2 66 30H59L76 56H66L86 84H50Z" fill="#14623a"/><g fill="#ff8a1f"><circle cx="38" cy="70" r="4"/><circle cx="46" cy="44" r="4"/><circle cx="62" cy="68" r="4"/><circle cx="54" cy="24" r="3"/></g>'};
+const dib=(n,extra='')=>`<svg viewBox="0 0 100 100" aria-hidden="true" ${extra}>${ART[n]}</svg>`;
+const PRENDA={
+sombrero:'<ellipse cx="136" cy="45" rx="47" ry="10" fill="#d99b3a" transform="rotate(-8 136 45)"/><path d="M114 46C116 16 126 8 134 8S152 14 156 40Z" fill="#f0bd5c"/><path d="M114 44 156 38 155 31 115 37Z" fill="#d01f6b"/>',
+lentes:'<path d="M112 63 140 62" stroke="#14161c" stroke-width="4"/><rect x="137" y="54" width="24" height="17" rx="8" fill="#14161c"/><path d="M142 59H150" stroke="#8ce3ff" stroke-width="3" stroke-linecap="round"/>',
+bufanda:'<path d="M112 84C124 104 148 106 160 90L163 101C148 118 118 114 106 96Z" fill="#ffc93c"/><path d="M118 100 106 142 122 146 132 106Z" fill="#f0a500"/><path d="M110 128 126 132M113 118 128 122" stroke="#d01f6b" stroke-width="4"/>',
+flores:'<g>'+[[114,54,'#ff8a1f'],[124,46,'#ff5f9b'],[136,42,'#ffc93c'],[149,45,'#ff8a1f'],[158,52,'#ff5f9b']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="9" fill="${c}"/><circle cx="${x}" cy="${y}" r="3.5" fill="#fff3c4"/>`).join('')+'</g>'};
+const ave=p=>`<svg class="ave" viewBox="0 0 240 210" role="img" aria-label="Huitzi, el colibrí"><defs><linearGradient id="cu" x1="1" y1="0" x2="0" y2="1"><stop stop-color="#1fc98a"/><stop offset="1" stop-color="#07696e"/></linearGradient><linearGradient id="al" x1="1" y1="1" x2="0" y2="0"><stop stop-color="#1aa7a0"/><stop offset="1" stop-color="#b9f3ea"/></linearGradient></defs>
+<path class="ala ala2" d="M118 108C116 60 140 22 186 6 190 50 168 96 126 118Z" fill="#7fd8cf"/>
+<path d="M90 146 24 184 50 184 38 204 74 188 108 158Z" fill="#054a52"/>
+<path d="M164 84C166 128 126 164 76 168 82 126 90 86 116 58Z" fill="url(#cu)"/><path d="M164 86C164 126 130 158 90 164 116 146 128 120 132 96Z" fill="#eafff6"/>
+<circle cx="138" cy="68" r="30" fill="url(#cu)"/><path d="M165 60C190 56 214 50 236 40 216 60 190 68 166 70Z" fill="#22282e"/>
+<path d="M167 74C166 100 142 108 122 92 138 90 152 84 167 74Z" fill="#e0246f"/><path d="M167 74C160 92 146 98 134 98 150 94 158 86 167 74Z" fill="#ff77ab"/>
+<circle cx="148" cy="62" r="8" fill="#101418"/><circle cx="151" cy="59" r="2.8" fill="#fff"/>
+${p&&PRENDA[p]||''}<path class="ala" d="M118 112C98 58 56 20 6 12 14 66 50 114 108 126Z" fill="url(#al)"/></svg>`;
+const star='<svg viewBox="0 0 24 24" class="X"><path d="M12 1.8l3.1 6.6 7.1.9-5.2 5 1.3 7.2L12 18l-6.3 3.5L7 14.3l-5.2-5 7.1-.9z"/></svg>';
+const estr=n=>`<span class="est" role="img" aria-label="${n} de 3 estrellas">${[1,2,3].map(i=>star.replace('X',i<=n?'on':'')).join('')}</span>`;
+
+/* ================= ESTADO ================= */
+const $=s=>document.querySelector(s),K='exploradores-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const mez=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const num=(x,m=1e13)=>Math.min(m,Math.max(0,Math.floor(+x)||0));
+const NUEVO=()=>({nombre:'',tel:'',listo:false,nectar:0,ropa:'',son:true,edos:[],hecho:{},est:{},debil:{},hist:[],lect:0,ses:null});
+// Reconstruye el avance solo con datos válidos (sirve para el código de respaldo).
+const sano=(o,conSes)=>{const s=NUEVO();if(!o||typeof o!='object')return s;
+ s.nombre=String(o.nombre||'').slice(0,30);s.tel=String(o.tel||'').replace(/\D/g,'').slice(0,15);s.listo=!!o.listo;s.nectar=num(o.nectar,99999);s.lect=num(o.lect,1e6);s.son=o.son!==false;
+ s.ropa=ROPA.some(r=>r[0]==o.ropa)?o.ropa:'';s.edos=[...new Set(Array.isArray(o.edos)?o.edos:[])].filter(e=>e in CAPITALES);
+ for(const m in MISIONES){for(const p of['aprende','juega','reto'])if(o.hecho?.[m+p])s.hecho[m+p]=1;s.est[m]=num(o.est?.[m],3)}
+ for(const k in o.debil||{})if(/^\dx\d$/.test(k))s.debil[k]=num(o.debil[k],5);
+ s.hist=(Array.isArray(o.hist)?o.hist:[]).filter(h=>h&&MISIONES[h.m]).slice(-60).map(h=>({m:h.m,f:num(h.f),a:num(h.a,99),b:num(h.b,99),n:num(h.n,99)||10,t:num(h.t,1e5),r:(Array.isArray(h.r)?h.r:[]).filter(x=>x in HAB),x:String(h.x||'').slice(0,60)}));
+ if(conSes)s.ses=o.ses||null;return s};
+let S=NUEVO(),vista='mapa',sel=null,msg='',juegoE=null,confirmar=false,aviso='';
+const guarda=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch{}};
+let ac;const pip=(...f)=>{if(!S.son)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();f.forEach((h,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.type='triangle';o.frequency.value=h;g.gain.setValueAtTime(.14,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.22)})}catch{}};
+const bien=()=>pip(523,659,784),mal=()=>pip(300,260);
+const puedeVoz='speechSynthesis'in window;
+const calla=()=>{if(puedeVoz)speechSynthesis.cancel()};
+const habla=t=>{calla();const u=new SpeechSynthesisUtterance(t),v=speechSynthesis.getVoices();u.lang='es-MX';u.voice=v.find(x=>/es[-_]MX/i.test(x.lang))||v.find(x=>/^es/i.test(x.lang))||null;u.rate=.92;speechSynthesis.speak(u)};
+const bVoz=puedeVoz?'<button data-a="oir">Escuchar</button>':'';
+const di=t=>$('#voz').textContent=t;
+
+/* ================= PREGUNTAS ================= */
+const opsNum=(r,cand)=>{const s=new Set([r]);for(const c of mez(cand))if(c>0&&s.size<4)s.add(c);while(s.size<4)s.add(Math.max(1,r+R(-9,9)));return mez([...s])};
+const par=()=>[R(3,9),R(3,9)];
+const GEN={
+tablas(k){const[a,b]=k?k.split('x').map(Number):par();return{k:a+'x'+b,q:`¿Cuánto es ${a} × ${b}?`,r:a*b,c:[a*(b+1),a*(b-1),(a+1)*b,(a-1)*b,a*b+10],p:`Pártelo: ${a} × ${b-1} = ${a*(b-1)}. Súmale otro ${a}.`}},
+arreglo(){const a=R(3,6),b=R(4,8);return{fig:[a,b],q:'¿Cuántos mangos hay en la mesa?',r:a*b,c:[a+b,a*(b+1),a*(b-1),(a+1)*b],p:`No los cuentes uno por uno. Hay ${a} filas con ${b} mangos cada una.`}},
+falta(){const[a,b]=par();return{q:`${a} × ▢ = ${a*b}`,r:b,c:[b+1,b-1,b+2,a==b?b+3:a],p:`Cuenta de ${a} en ${a} hasta llegar a ${a*b}. ¿Cuántos saltos diste?`}},
+diez(){const a=R(3,9),b=R(2,9);return{q:`¿Cuánto es ${a} × ${b*10}?`,r:a*b*10,c:[a*b,a*b*10+10,a*(b+1)*10,(a-1)*b*10],p:`Primero calcula ${a} × ${b}. Luego recuerda que son decenas.`}},
+grande(){const a=R(3,6),d=R(1,4),u=R(2,9),n=d*10+u;return{q:`¿Cuánto es ${a} × ${n}?`,r:a*n,c:[a*n+10,a*n-10,a*d*10+u,a*(n+1)],p:`Separa ${n} en ${d*10} + ${u}. Calcula ${a} × ${d*10} y ${a} × ${u}, y suma.`}},
+problema(i){const[a,b]=par(),t=[[`Una bolsa trae ${b} tlayudas. Compras ${a} bolsas. ¿Cuántas tlayudas llevas?`],[`Cada pulsera cuesta $${b}. Quieres ${a} pulseras. ¿Cuánto pagas en pesos?`],[`En la plaza hay ${a} filas de ${b} sillas. ¿Cuántas personas se pueden sentar?`],[`Doña Lupe vende ${b} alebrijes cada día. ¿Cuántos vende en ${a} días?`]][i%4][0];return{q:t,r:a*b,c:[a+b,a*(b+1),(a-1)*b,a*b+10],p:`Se repite ${a} veces el mismo número: ${b}. ¿Qué operación junta grupos iguales?`}}};
+const hazReto=m=>{if(m=='mul'){const w=mez(Object.keys(S.debil).filter(k=>S.debil[k]>0)).slice(0,3),pi=R(0,3),vis=new Set();
+ return['tablas','arreglo','tablas','falta','problema','tablas','diez','falta','problema','grande'].map((h,i)=>{let g,n=0;do g=h=='tablas'&&w.length?GEN.tablas(w.pop()):h=='problema'?GEN.problema(pi+(i>5?1:0)):GEN[h]();while(vis.has(g.q)&&n++<20);vis.add(g.q);return{h,k:g.k,q:g.q,r:g.r,o:opsNum(g.r,g.c),p:g.p,fig:g.fig}})}
+ const L=LECTURAS[S.lect%LECTURAS.length];return L.q.map(([h,q,o,p])=>({h,q,r:o[0],o:mez(o),p}))};
+const pedidos=()=>Array.from({length:5},()=>{const c=R(3,9),n=R(2,7);return{c,t:c*n,n,q:['Don Beto','Doña Lupe','Mariana','El señor Ruiz','Paola'][R(0,4)]}});
+const abre=(m,paso)=>{const s={m,paso,i:0,x:{},t:0,u:Date.now(),reg:[],leyendo:false};
+ if(paso=='juega')s.d=m=='mul'?pedidos():[...ORDENA.map((o,i)=>({tipo:'orden',i,mz:mez([0,1,2,3])})),...mez(INTRUSAS.map((_,i)=>i)).slice(0,4).map(i=>({tipo:'intrusa',i}))];
+ if(paso=='reto'){s.d=hazReto(m);s.lec=S.lect%LECTURAS.length;s.leyendo=m=='lec'}
+ if(paso=='aprende')s.x=ini(m,0);S.ses=s;vista='mision'};
+const ini=(m,i)=>m=='mul'?[{f:3,c:4},{f:3,c:5},{k:2},{a:4,n:23,v:0}][i]:[{v:''},{v:-1},{v:0}][i];
+
+/* ================= VISTAS ================= */
+const manga='<span>'+dib('mango')+'</span>';
+const arr=(f,c,corte=0)=>`<div class="arr" role="img" aria-label="${f} filas de ${c}" style="grid-template-columns:repeat(${c},auto)">${Array.from({length:f*c},(_,i)=>`<span class="${i<corte*c?'b':''}">${dib('mango')}</span>`).join('')}</div>`;
+const canastas=(n,c)=>`<div class="can" role="img" aria-label="${n} canastas con ${c} mangos">${`<div class="canasta">${dib('mango').repeat(c)}</div>`.repeat(n)}</div>`;
+const mapa=()=>`<div class="mapa"><svg viewBox="-6 -4 805 510" role="group" aria-label="Mapa de México"><g transform="translate(5 8)">${ESTADOS.map(e=>`<path class="sombra" d="${e.d}"/>`).join('')}</g>${ESTADOS.map((e,i)=>{const mi=Object.values(MISIONES).some(m=>m.edo==e.id);
+ const c=juegoE?(juegoE.ok.includes(e.id)?'bien':juegoE.no.includes(e.id)?'mal':''):sel==e.id?'sel':mi?'mis':S.edos.includes(e.id)?'c'+i%4:'';
+ return`<path tabindex="0" role="button" aria-label="${juegoE?'Estado '+(i+1):e.n}" class="${c}" data-a="edo" data-v="${e.id}" d="${e.d}"/>`}).join('')}</svg>${juegoE?'':Object.entries(MISIONES).map(([k,m])=>`<button class="pin" data-pin="${m.edo}" data-a="mision" data-v="${k}" aria-label="Misión: ${m.n}"><svg viewBox="0 0 44 52"><path d="M22 51C10 36 2 30 2 20a20 20 0 0 1 40 0c0 10-8 16-20 31Z" fill="#d01f6b" stroke="#fff" stroke-width="3"/><svg x="9" y="7" width="26" height="26" viewBox="0 0 24 24" fill="#ffc93c"><path d="M12 1.8l3.1 6.6 7.1.9-5.2 5 1.3 7.2L12 18l-6.3 3.5L7 14.3l-5.2-5 7.1-.9z"/></svg></svg></button>`).join('')}</div>`;
+const V={
+bienvenida:()=>`<section class="band mar"><div class="in hero"><div class="ave">${ave('')}</div><form id="alta" class="col"><h1 tabindex="-1">Exploradores de México</h1><p>Soy Huitzi. Mi nombre viene de <i>huitzilin</i>, que es colibrí en náhuatl. Volemos juntos por el país para aprender jugando.</p><label class="full">¿Cómo te llamas?<input id="nombre" maxlength="30" autocomplete="off" value="${esc(S.nombre)}" required></label><button class="pri">Empezar el viaje</button></form></div></section>`,
+mapa(){const e=ESTADOS.find(x=>x.id==sel);let g;
+ if(juegoE)g=juegoE.i>=juegoE.l.length?`¡Terminaste! Encontraste <b>${juegoE.pts} de ${juegoE.l.length}</b> al primer intento.`:`${msg?msg+' ':''}¿Dónde está <b>${ESTADOS.find(x=>x.id==juegoE.l[juegoE.i]).n}</b>?`;
+ else g=e?(e.id=='cmx'?'<b>Ciudad de México</b> es la capital de todo el país.':`<b>${e.n}</b>. Su capital es ${CAPITALES[e.id]}.`):`¡Hola, ${esc(S.nombre)}! Toca una estrella para empezar una misión, o toca un estado para descubrirlo.`;
+ return`<section class="band mar"><div class="in hero"><div class="saluda"><div>${ave(S.ropa)}</div><div class="col"><div class="globo" aria-live="polite">${g}</div>${juegoE?`<button data-a="finE">Volver al mapa</button>`:`<p><b>${S.edos.length} de 32</b> estados descubiertos</p><button data-a="juegoE">Jugar: ¿dónde está?</button>`}</div></div>${mapa()}</div></section>
+ <section class="band"><div class="in col"><h2>Tus misiones</h2><div class="boletos full">${Object.entries(MISIONES).map(([k,m])=>`<div class="boleto">${dib(m.art)}<div><h3>${m.n}</h3><p><b>${m.tema}</b></p>${estr(S.est[k]||0)}</div><p style="grid-column:1/-1">${m.sub}</p><button class="pri" data-a="mision" data-v="${k}">${S.hecho[k+'aprende']?'Seguir la misión':'Empezar'}</button></div>`).join('')}</div><h3>Próximas misiones</h3><ul class="pronto">${PRONTO.map(p=>`<li><b>${p[0]}</b>, en ${p[1]}</li>`).join('')}</ul></div></section>`},
+album:()=>{const n=ESTAMPAS.filter(tiene).length;return`<section class="band mar"><div class="in col"><h1 tabindex="-1">Mi álbum</h1><p>${n} de ${ESTAMPAS.length} estampas</p><div class="album full">${ESTAMPAS.map(e=>`<div class="timbre ${tiene(e)?'':'falta'}">${dib(e[2],`style="background:${e[0]=='mul'?'#ffe2ec':'#d8f3ee'}"`)}<h3>${e[3]}</h3><span>${tiene(e)?e[4]:COMO[e[1]]+' en '+MISIONES[e[0]].n+'.'}</span></div>`).join('')}</div></div></section>`},
+huitzi:()=>{const p=ROPA.find(r=>r[2]>S.nectar);return`<section class="band mar"><div class="in hero"><div>${ave(S.ropa)}</div><div class="col"><h1 tabindex="-1">Viste a Huitzi</h1><p>Tienes <b>${S.nectar} gotas de néctar</b>. ${p?`Con ${p[2]} abres: ${p[1].toLowerCase()}.`:'¡Ya abriste todo!'} Ganas néctar al aprender y responder.</p><div class="row">${ROPA.map(r=>`<button data-a="ropa" data-v="${r[0]}" aria-pressed="${S.ropa==r[0]}" ${S.nectar<r[2]?'disabled':''} ${S.ropa==r[0]?'style="background:#ffc93c;color:#14282b"':''}>${r[1]}${S.nectar<r[2]?` · ${r[2]} gotas`:''}</button>`).join('')}</div></div></div></section>`},
+familia(){const c={};S.hist.slice(-6).forEach(h=>h.r.forEach(r=>c[r]=(c[r]||0)+1));const w=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,4);
+ return`<section class="band"><div class="in col"><h1 tabindex="-1">Para la familia</h1>${aviso?`<div class="aviso si" role="status">${aviso}</div>`:''}<div class="fam full"><div class="col"><h2>Resultados</h2>${S.hist.length?`<table class="hist"><thead><tr><th>Día</th><th>Tema</th><th>A la primera</th><th>Tiempo</th></tr></thead><tbody>${S.hist.slice(-8).reverse().map(h=>`<tr><td>${fecha(h.f)}</td><td>${MISIONES[h.m].tema}</td><td>${h.a} de ${h.n}</td><td>${tiempo(h.t)}</td></tr>`).join('')}</tbody></table>${w.length?`<p><b>Conviene reforzar:</b> ${w.map(x=>HAB[x[0]]).join(', ')}.</p>`:''}<a class="btn wa" target="_blank" rel="noopener" href="${wa(resumen())}">Enviar resumen por WhatsApp</a>`:'<p>Aquí aparecerán los resultados cuando termine su primer reto.</p>'}</div>
+ <div class="col"><h2>Ajustes</h2><label class="full">Nombre del explorador<input id="nombre" maxlength="30" autocomplete="off" value="${esc(S.nombre)}"></label><label class="full">WhatsApp de quien recibe los resultados<input id="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="10 dígitos" value="${esc(S.tel)}"></label><p>Si lo dejas vacío, WhatsApp pedirá elegir un contacto. El número se guarda solo en este aparato.</p><button data-a="son">Sonidos: ${S.son?'activados':'apagados'}</button></div>
+ <div class="col"><h2>Respaldo del avance</h2><p>El avance vive en este navegador. Copia el código para pasarlo a otro aparato.</p><label class="full">Código<textarea id="codigo" rows="3" spellcheck="false"></textarea></label><div class="row"><button data-a="copiaCod">Copiar mi código</button><button data-a="ponCod">Usar este código</button></div></div>
+ <div class="col"><h2>Empezar de cero</h2>${confirmar?'<p>Se borrarán estampas, néctar y resultados de este aparato.</p><div class="row"><button class="pri" data-a="borra">Sí, borrar todo</button><button data-a="noBorra">Cancelar</button></div>':'<button data-a="pideBorra">Borrar el avance</button>'}<p style="font-size:14px">Mapa: @svg-maps/mexico, de Victor Cazanave, licencia CC BY 4.0, con colores y sombra modificados.</p></div></div></div></section>`},
+mision(){const s=S.ses,m=MISIONES[s.m];
+ if(!s.paso)return`<section class="band mar"><div class="in saluda" style="max-width:760px"><div>${dib(m.art)}</div><div class="col"><h1 tabindex="-1">${m.n}</h1><p>${m.sub}</p></div></div></section><section class="band"><div class="in col" style="max-width:760px"><ol class="pasos">${[['aprende','Aprende','Toca y descubre cómo funciona'],['juega','Juega','Practica sin calificación'],['reto','Reto',s.m=='mul'?'10 preguntas para ganar estrellas':'Una lectura y 8 preguntas']].map((p,i,a)=>{const sig=!S.hecho[s.m+p[0]]&&(!i||S.hecho[s.m+a[i-1][0]]);return`<li><button class="${sig?'pri':''}" data-a="paso" data-v="${p[0]}"><span>${p[1]}<br><span style="font-weight:500">${p[2]}</span></span><span>${S.hecho[s.m+p[0]]?'Listo':sig?'Vamos':''}</span></button></li>`}).join('')}</ol><button data-a="ir" data-v="mapa">Volver al mapa</button></div></section>`;
+ const tot=s.paso=='aprende'?(s.m=='mul'?4:3):s.d.length,cu=s.fin?tot:s.i;
+ return`<section class="band"><div class="in col" style="max-width:760px"><div class="row full"><button data-a="mision" data-v="${s.m}">Salir</button><span style="flex:1">${m.tema}</span><b>${s.fin?'':`${s.i+1} de ${tot}`}</b></div><div class="barra"><i style="width:${cu/tot*100}%"></i></div>${s.fin?P.fin(s):P[s.paso](s)}</div></section>`}};
+const sig=(t='Siguiente')=>`<button class="pri" data-a="sig">${t}</button>`;
+const mm=(id,t,v,a,b)=>`<div class="row"><b style="min-width:92px">${t}</b><button data-a="mas" data-v="${id},-1" aria-label="Menos ${t}" ${v<=a?'disabled':''}>−</button><b class="cuenta">${v}</b><button data-a="mas" data-v="${id},1" aria-label="Más ${t}" ${v>=b?'disabled':''}>+</button></div>`;
+const FRASE=[['quién','Doña Rosa'],['cuándo','ayer por la mañana'],['dónde','en el mercado de Morelia'],['qué hizo','vendió cincuenta corundas']];
+const IDEA=['Las abejas viven juntas y se reparten el trabajo.','Unas limpian la colmena.','Otras cuidan a las crías.','Las más grandes salen a buscar néctar.'];
+const PISTAS=['Mateo se puso las botas de hule.','Tomó su paraguas azul.','Al salir, saltó sobre un charco.'];
+const P={
+aprende(s){const x=s.x;if(s.m=='mul')return[
+()=>`<h2 tabindex="-1">Multiplicar es juntar grupos iguales</h2><p>Cambia las canastas y los mangos. Mira qué pasa con la cuenta.</p><div class="mesa col">${canastas(x.f,x.c)}${mm('f','Canastas',x.f,1,6)}${mm('c','Mangos',x.c,1,9)}<div>${Array(x.f).fill(x.c).join(' + ')} = ${x.f*x.c}</div><div class="cuenta">${x.f} × ${x.c} = ${x.f*x.c}</div></div>${sig()}`,
+()=>`<h2 tabindex="-1">Gira la mesa: el total no cambia</h2><p>${x.f} filas de ${x.c}. Gírala y cuenta otra vez.</p><div class="mesa col">${arr(x.f,x.c)}<div class="cuenta">${x.f} × ${x.c} = 15</div><button data-a="gira">Girar la mesa</button></div><p>Si sabes 3 × 5, ¡ya sabes 5 × 3!</p>${sig()}`,
+()=>`<h2 tabindex="-1">Parte una tabla difícil</h2><p>8 × 7 parece difícil. Mueve el corte y busca dos partes fáciles.</p><div class="mesa col">${arr(8,7,x.k)}<label class="full">Filas en la parte amarilla<input id="corte" type="range" min="1" max="7" value="${x.k}"></label><div>${x.k} × 7 = ${x.k*7} &nbsp;y&nbsp; ${8-x.k} × 7 = ${(8-x.k)*7}</div><div class="cuenta">${x.k*7} + ${(8-x.k)*7} = 56</div>${x.k==5?'<b>¡Buen corte! La tabla del 5 es muy fácil.</b>':''}</div>${sig()}`,
+()=>{const d=Math.floor(x.n/10)*10,u=x.n%10;return`<h2 tabindex="-1">Multiplica números grandes</h2><p>Separa ${x.n} en ${d} + ${u}. Multiplica cada parte y suma.</p><div class="mesa col"><div class="cuenta">${x.a} × ${x.n}</div>${x.v>0?`<div class="cuenta">${x.a} × ${d} = ${x.a*d}</div>`:''}${x.v>1?`<div class="cuenta">${x.a} × ${u} = ${x.a*u}</div>`:''}${x.v>2?`<div class="cuenta">${x.a*d} + ${x.a*u} = ${x.a*x.n}</div>`:''}<button data-a="${x.v<3?'ver':'otro'}">${x.v<3?'Ver el paso '+(x.v+1):'Otro ejemplo'}</button></div>${sig('Terminar')}`}][s.i]();
+ return[
+()=>`<h2 tabindex="-1">Lee como detective</h2><p>Toca una pregunta y mira dónde está la respuesta.</p><div class="mesa col"><p class="lee"><span>${FRASE.map((f,i)=>(x.v==f[0]?`<mark>${f[1]}</mark>`:f[1])+(i<3?', ':'')).join('')}.</span></p><div class="row">${FRASE.map(f=>`<button data-a="pon" data-v="${f[0]}" aria-pressed="${x.v==f[0]}">¿${f[0][0].toUpperCase()+f[0].slice(1)}?</button>`).join('')}</div></div>${sig()}`,
+()=>`<h2 tabindex="-1">Encuentra la idea principal</h2><p>La idea principal es la que abarca a todas las demás. Tócala.</p><div class="mesa lee"><p>${IDEA.map((t,i)=>`<button class="fr ${x.v==i?(i?'no':'si'):''}" data-a="pon" data-v="${i}">${t}</button>`).join(' ')}</p></div>${x.v>=0?`<div class="aviso ${x.v==0?'si':'no'}">${x.v==0?'¡Esa es! Las otras oraciones son ejemplos de cómo se reparten el trabajo.':'Ese es un detalle. Busca la oración que explica a todas las demás.'}</div>`:''}${sig()}`,
+()=>`<h2 tabindex="-1">Descubre lo que el texto no dice</h2><p>Junta las pistas. ¿Qué tiempo hace?</p><div class="mesa col lee">${PISTAS.slice(0,x.v+1).map(p=>`<p>${p}</p>`).join('')}${x.v<2?'<button data-a="ver">Otra pista</button>':'<div class="cuenta">¡Llovió!</div><p>El texto nunca dice «lluvia», pero las pistas juntas lo muestran. Eso es deducir.</p>'}</div>${sig('Terminar')}`][s.i]()},
+juega(s){const x=s.x,d=s.d[s.i],av=x.t?`<div class="aviso ${x.ok?'si':'no'}" role="status">${x.t}</div>`:'';
+ if(s.m=='mul')return`<h2 tabindex="-1">${d.q} pide ${d.t} mangos</h2><p>En cada canasta caben ${d.c}. ¿Cuántas canastas necesita?</p><div class="mesa">${canastas(x.n||0,d.c)}</div>${av}<div class="row">${x.ok?sig():`<button data-a="can" data-v="-1" ${x.n?'':'disabled'}>Quitar</button><button data-a="can" data-v="1" ${(x.n||0)>9?'disabled':''}>Poner canasta</button><button class="pri" data-a="entrega" ${x.n?'':'disabled'}>Entregar</button>`}</div>`;
+ if(d.tipo=='orden'){const o=ORDENA[d.i],e=x.e||[];return`<h2 tabindex="-1">Ordena: ${o.t}</h2><p>Toca las oraciones en el orden en que pasaron.</p>${e.length?`<ol class="mesa lee" style="padding-left:44px">${e.map(i=>`<li>${o.e[i]}</li>`).join('')}</ol>`:''}<div class="ops largo">${d.mz.filter(i=>!e.includes(i)).map(i=>`<button data-a="orden" data-v="${i}">${o.e[i]}</button>`).join('')}</div>${av}${x.ok?sig():''}`}
+ const f=INTRUSAS[d.i];return`<h2 tabindex="-1">Caza la palabra intrusa</h2><p>Una palabra no tiene sentido. ¡Atrápala!</p><div class="mesa lee"><p>${f[0].split(' ').map(w=>`<button class="fr ${x.ok&&limpia(w)==f[1]?'si':''}" data-a="caza" data-v="${esc(limpia(w))}" ${x.ok?'disabled style="opacity:1"':''}>${w}</button>`).join(' ')}</p></div>${av}${x.ok?sig():''}`},
+reto(s){const x=s.x,d=s.d[s.i],L=LECTURAS[s.lec];
+ if(s.leyendo)return`<h2 tabindex="-1">${L.t}</h2><div class="mesa lee">${L.p.map(p=>`<p>${p}</p>`).join('')}</div><div class="row">${bVoz}<button class="pri" data-a="leido">${s.i||x.no?'Volver a la pregunta':'Ya leí, vamos al reto'}</button></div>`;
+ return`<h2 tabindex="-1">${d.q}</h2>${d.fig?`<div class="mesa">${arr(...d.fig)}</div>`:''}<div class="ops ${s.m=='lec'?'largo':''}">${d.o.map((o,i)=>{const n=(x.no||[]).includes(i);return`<button data-a="resp" data-v="${i}" class="${x.ok&&o===d.r?'si':n?'no':''}" ${x.ok||n?'disabled':''}>${o}</button>`}).join('')}</div>${x.t?`<div class="aviso ${x.ok&&x.g?'si':'no'}" role="status">${x.t}</div>`:''}<div class="row">${x.ok?sig(s.i+1<s.d.length?'Siguiente':'Ver mi resultado'):''}${s.m=='lec'?'<button data-a="releer">Ver la lectura</button>':''}${bVoz}</div>`},
+fin(s){if(s.paso!='reto')return`<div class="ave" style="max-width:210px">${ave(S.ropa)}</div><h2 tabindex="-1">${s.paso=='aprende'?'¡Ya sabes el truco!':'¡Muy buen trabajo!'}</h2><p>Ganaste ${s.gana} gotas de néctar${s.paso=='juega'?' y ya tienes una estampa en tu álbum':''}.</p><div class="row"><button class="pri" data-a="paso" data-v="${s.paso=='aprende'?'juega':'reto'}">${s.paso=='aprende'?'Ir a jugar':'Ir al reto'}</button><button data-a="ir" data-v="mapa">Volver al mapa</button></div>`;
+ const h=S.hist[S.hist.length-1],e=estrellas(h);return`<div class="ave" style="max-width:210px">${ave(S.ropa)}</div><h2 tabindex="-1">${e==3?'¡Vuelo perfecto!':e==2?'¡Gran vuelo!':'¡Terminaste el reto!'}</h2><span style="zoom:1.8">${estr(e)}</span><p class="cuenta">${h.a} de ${h.n} a la primera</p><p>${h.b?`Lograste ${h.b} más con ayuda de una pista. `:''}Ganaste ${s.gana} gotas de néctar.${e<3?' Con '+(s.m=='mul'?'9 de 10':'7 de 8')+' a la primera llegas a tres estrellas.':''}</p>${h.r.length?`<p><b>Para practicar:</b> ${h.r.map(r=>HAB[r]).join(', ')}.</p>`:''}<div class="row"><a class="btn wa" target="_blank" rel="noopener" href="${wa(mensaje(h))}">Compartir por WhatsApp</a><button data-a="copiaMsg">${aviso||'Copiar mensaje'}</button></div><p>Se abre WhatsApp con el mensaje listo. Solo falta tocar Enviar.</p><div class="row"><button data-a="paso" data-v="reto">Intentar otro reto</button><button data-a="ir" data-v="album">Ver mi álbum</button><button data-a="ir" data-v="mapa">Volver al mapa</button></div>`}};
+
+/* ================= RESULTADOS ================= */
+const limpia=w=>w.replace(/[.,¿?¡!]/g,'');
+const estrellas=h=>h.a/h.n>=.87?3:h.a/h.n>=.7?2:1;
+const tiene=e=>e[1]=='tres'?S.est[e[0]]==3:!!S.hecho[e[0]+e[1]];
+const fecha=f=>new Date(f).toLocaleDateString('es-MX',{day:'numeric',month:'short'});
+const tiempo=t=>t<60?t+' s':Math.round(t/60)+' min';
+const mensaje=h=>`🗺️ *Exploradores de México*\n👤 Explorador: ${S.nombre}\n🎯 Misión: ${MISIONES[h.m].tema}${h.x?`\n📖 Lectura: ${h.x}`:''}\n✅ A la primera: ${h.a} de ${h.n} ${'⭐'.repeat(estrellas(h))}\n💡 Con pista: ${h.b}\n⏱️ Tiempo: ${tiempo(h.t)}\n📅 ${fecha(h.f)}\n${h.r.length?'💪 Por reforzar: '+h.r.map(r=>HAB[r]).join(', '):'🏆 ¡Sin temas por reforzar!'}`;
+const resumen=()=>`🗺️ *Exploradores de México*\nResumen de ${S.nombre}\n\n`+S.hist.slice(-8).map(h=>`• ${fecha(h.f)}, ${MISIONES[h.m].tema}: ${h.a} de ${h.n} ${'⭐'.repeat(estrellas(h))}${h.r.length?' (reforzar: '+h.r.map(r=>HAB[r]).join(', ')+')':''}`).join('\n');
+const wa=t=>{let n=S.tel.replace(/\D/g,'');if(n.length==10)n='52'+n;if(n.length==13&&n.startsWith('521'))n='52'+n.slice(3);return'https://wa.me/'+(n.length>=11?n:'')+'?text='+encodeURIComponent(t)};
+const copia=async t=>{try{await navigator.clipboard.writeText(t);return true}catch{return false}};
+const termina=s=>{const k=s.m+s.paso,nueva=!S.hecho[k];S.hecho[k]=1;s.fin=true;
+ if(s.paso=='aprende')s.gana=nueva?3:1;if(s.paso=='juega')s.gana=s.d.length*2;
+ if(s.paso=='reto'){const a=s.reg.filter(r=>r==1).length,b=s.reg.filter(r=>r==2).length;s.gana=a*2+b;
+  const h={m:s.m,f:Date.now(),a,b,n:s.d.length,t:Math.round(s.t/1000),r:[...new Set(s.d.filter((_,i)=>s.reg[i]!=1).map(d=>d.h))],x:s.m=='lec'?LECTURAS[s.lec].t:''};
+  S.hist.push(h);S.hist=S.hist.slice(-60);S.est[s.m]=Math.max(S.est[s.m]||0,estrellas(h));if(s.m=='lec')S.lect++}
+ S.nectar+=s.gana;pip(523,659,784,1047)};
+
+/* ================= ACCIONES ================= */
+const A={
+ir(v){vista=v;sel=null;juegoE=null;msg='';aviso='';confirmar=false;S.ses=null;return 1},
+mision(v){S.ses={m:v};vista='mision';juegoE=null;aviso='';return 1},
+paso(v){aviso='';abre(S.ses.m,v);return 1},
+edo(v){if(!juegoE){sel=v;if(!S.edos.includes(v)){S.edos.push(v);pip(660)}return}
+ const j=juegoE;if(j.i>=j.l.length||j.ok.includes(v))return;
+ if(v==j.l[j.i]){if(!j.no.length){j.pts++;S.nectar++}j.ok.push(v);if(!S.edos.includes(v))S.edos.push(v);j.no=[];j.i++;msg='¡Sí!';bien()}
+ else{j.no.push(v);msg=`Ese es ${ESTADOS.find(e=>e.id==v).n}.`;if(j.no.length==3){const o=j.l[j.i];msg=`Estaba aquí: lo pinté de verde.`;j.ok.push(o);j.no=[];j.i++}mal()}},
+juegoE(){juegoE={l:mez(GRANDES).slice(0,8),i:0,ok:[],no:[],pts:0};sel=null;msg='';return 1},
+finE(){juegoE=null;msg='';return 1},
+ropa(v){S.ropa=S.ropa==v?'':v;pip(784)},
+son(){S.son=!S.son;pip(660)},
+mas(v){const[k,n]=v.split(',');S.ses.x[k]+=+n;pip(500+S.ses.x[k]*40)},
+gira(){const x=S.ses.x;[x.f,x.c]=[x.c,x.f];pip(600,700)},
+ver(){S.ses.x.v++;pip(660)},
+otro(){S.ses.x={a:R(3,6),n:R(1,4)*10+R(2,9),v:0}},
+pon(v){const s=S.ses;s.x.v=s.i==1?+v:v;if(s.i==1)+v?mal():bien();else pip(660)},
+sig(){const s=S.ses,tot=s.paso=='aprende'?(s.m=='mul'?4:3):s.d.length;s.i++;s.x=s.paso=='aprende'&&s.i<tot?ini(s.m,s.i):{};if(s.i>=tot)termina(s);return 1},
+can(v){const x=S.ses.x;x.n=(x.n||0)+ +v;x.t='';pip(400+x.n*40)},
+entrega(){const s=S.ses,x=s.x,d=s.d[s.i];if(x.n*d.c==d.t){x.ok=1;x.t=`¡Perfecto! ${x.n} × ${d.c} = ${d.t}.`;bien()}else{const h=x.n*d.c;x.t=`Llevas ${x.n} × ${d.c} = ${h}. ${h<d.t?'Faltan '+(d.t-h):'Sobran '+(h-d.t)} mangos.`;mal()}},
+orden(v){const s=S.ses,x=s.x;x.e=x.e||[];if(+v==x.e.length){x.e.push(+v);x.t='';if(x.e.length==4){x.ok=1;x.t='¡La historia quedó en orden!';bien()}else pip(600)}else{x.t=x.e.length?'Todavía no. ¿Qué tuvo que pasar antes?':'Busca lo primero que pasó.';mal()}},
+caza(v){const s=S.ses,f=INTRUSAS[s.d[s.i].i];if(v==f[1]){s.x.ok=1;s.x.t=`¡La atrapaste! «${v}» no tenía sentido ahí.`;bien()}else{s.x.t='Esa sí queda. Pista: '+f[2];mal()}},
+leido(){S.ses.leyendo=false;return 1},releer(){S.ses.leyendo=true;return 1},
+resp(v){const s=S.ses,x=s.x,d=s.d[s.i];x.no=x.no||[];const ok=d.o[v]===d.r;
+ if(ok){x.ok=1;x.g=1;s.reg[s.i]=x.no.length?2:1;x.t=x.no.length?'¡Eso es! Lo lograste con la pista.':['¡Muy bien!','¡Excelente!','¡Así se vuela!','¡Correcto!'][R(0,3)];if(d.k&&!x.no.length&&S.debil[d.k])S.debil[d.k]--;bien()}
+ else{x.no.push(+v);if(d.k)S.debil[d.k]=Math.min(5,(S.debil[d.k]||0)+1);if(x.no.length>1){x.ok=1;s.reg[s.i]=0;x.t=`La respuesta es: ${d.r}. ${d.p}`}else x.t='Casi. Pista: '+d.p;mal()}},
+oir(){const s=S.ses,d=s.d[s.i];if(s.leyendo)habla(LECTURAS[s.lec].p.join(' '));else habla((d.q+'. '+(s.m=='lec'?d.o.join('. '):'')).replace(/×/g,'por').replace('▢','cuánto').replace('=','es igual a').replace(/\$(\d+)/g,'$1 pesos'));return 2},
+async copiaMsg(){aviso=await copia(mensaje(S.hist[S.hist.length-1]))?'Copiado':'No se pudo copiar'},
+async copiaCod(){const c=btoa(unescape(encodeURIComponent(JSON.stringify({...S,ses:null}))));const ok=await copia(c);aviso=ok?'Código copiado.':'Selecciona el código y cópialo.';dibuja();$('#codigo').value=c;return 2},
+ponCod(){try{const o=JSON.parse(decodeURIComponent(escape(atob($('#codigo').value.trim()))));if(!o||!o.listo)throw 0;S=sano(o);S.listo=true;aviso='Avance recuperado.'}catch{aviso='Ese código no funciona. Revisa que esté completo.'}return 1},
+pideBorra(){confirmar=true},noBorra(){confirmar=false},
+borra(){S=NUEVO();confirmar=false;vista='mapa';return 1}};
+
+/* ================= PINTAR ================= */
+const dibuja=mueve=>{const ini=!S.listo,act=document.activeElement,fk=act?.dataset?.a&&[act.dataset.a,act.dataset.v];
+ $('#nav').innerHTML=ini?'':`<nav aria-label="Secciones">${[['mapa','Mapa'],['album','Álbum'],['huitzi','Huitzi'],['familia','Familia']].map(n=>`<button data-a="ir" data-v="${n[0]}" ${vista==n[0]||(vista=='mision'&&n[0]=='mapa')?'aria-current="page"':''}>${n[1]}</button>`).join('')}</nav>`;
+ $('#app').innerHTML=ini?V.bienvenida():V[vista]();
+ document.querySelectorAll('[data-pin]').forEach(b=>{const r=$(`path[data-v=${b.dataset.pin}]`).getBBox();b.style.left=(r.x+r.width/2+6)/805*100+'%';b.style.top=(r.y+r.height/2+4)/510*100+'%'});
+ if(mueve){scrollTo(0,0);$('#app h1[tabindex],#app h2[tabindex]')?.focus({preventScroll:true})}
+ else if(fk)[...document.querySelectorAll(`[data-a="${fk[0]}"]`)].find(b=>b.dataset.v==fk[1])?.focus({preventScroll:true})};
+const haz=async b=>{const s=S.ses;if(s?.paso=='reto'&&!s.fin){const n=Date.now();s.t+=Math.min(n-s.u,180000);s.u=n}
+ if(b.dataset.a!='oir')calla();const r=await A[b.dataset.a](b.dataset.v);guarda();if(r!=2)dibuja(r==1)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)haz(b)});
+document.addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.matches('path[data-a]')){e.preventDefault();haz(e.target)}});
+document.addEventListener('submit',e=>{e.preventDefault();S.nombre=$('#nombre').value.trim();if(!S.nombre)return;S.listo=true;guarda();dibuja(1)});
+document.addEventListener('input',e=>{const t=e.target;if(t.id=='nombre')S.nombre=t.value;if(t.id=='tel'){S.tel=t.value.replace(/\D/g,'').slice(0,15)}if(t.id=='corte'){S.ses.x.k=+t.value;dibuja();$('#corte').focus()}
+ if(t.id=='tel'||t.id=='nombre'){const w=$('a.wa');if(w)w.href=wa(resumen())}guarda()});
+const empieza=d=>{let o=d?.S;if(!o)try{o=JSON.parse(localStorage.getItem(K))}catch{}
+ S=sano(o,true);vista=d?.vista||'mapa';if(S.ses)vista='mision';else if(vista=='mision')vista='mapa';
+ try{dibuja()}catch{S.ses=null;vista='mapa';dibuja()}};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,vista}));
+hot?.ready?hot.ready(empieza):empieza(hot?.data);
+}
+</script></body></html>
